@@ -1,0 +1,221 @@
+/* Layar Pesanan Baru / Ubah (UI-KASIR.md bagian 4). Warna hanya dari tokens.css. */
+
+.order-form h1 {
+  margin-top: 0;
+}
+
+.order-form-columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr; /* ±60% menu, ±40% keranjang */
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* ---------- Pilihan menu ---------- */
+.menu-category {
+  margin: 1.25rem 0 0.75rem;
+  font-size: var(--font-strong);
+}
+
+.menu-panel section:first-child .menu-category {
+  margin-top: 0;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--gap);
+}
+
+.menu-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 6rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation; /* tanpa jeda ketuk-ganda: ketukan cepat langsung terhitung */
+}
+
+.menu-card-selected {
+  border-width: 3px;
+  border-color: var(--primary);
+}
+
+.menu-card-name {
+  padding-right: 2.5rem; /* ruang untuk lencana */
+  font-weight: 700;
+}
+
+.menu-card-price {
+  font-size: var(--font-strong);
+}
+
+.menu-card-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-width: 2.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- Keranjang ---------- */
+.cart-panel {
+  position: sticky;
+  top: calc(var(--nav-height) + 1rem);
+}
+
+.cart {
+  padding: 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+}
+
+.cart-title {
+  margin: 0 0 0.75rem;
+  font-size: var(--font-strong);
+}
+
+.cart-lines {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-line {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cart-line-name {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.cart-line-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.qty-btn {
+  width: var(--touch);
+  padding: 0;
+  font-size: var(--font-title);
+  touch-action: manipulation;
+}
+
+.qty-value {
+  min-width: 2.5rem;
+  font-size: var(--font-strong);
+  font-weight: 700;
+  text-align: center;
+}
+
+.cart-line-subtotal {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.btn-link {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+}
+
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 1rem 0;
+  font-size: var(--font-strong);
+  font-weight: 700;
+}
+
+.cart-total span {
+  font-size: 2.25rem; /* huruf paling besar di layar (UI-KASIR.md 4.3) */
+}
+
+.cart .alert-error {
+  margin-bottom: 1rem;
+}
+
+.cart-cancel {
+  margin-top: var(--gap);
+}
+
+.cart-bar {
+  display: none;
+}
+
+/* ---------- HP ---------- */
+@media (max-width: 767.98px) {
+  .order-form-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-panel {
+    display: none;
+    position: static;
+  }
+
+  .order-form-summary-open .cart-panel {
+    display: block;
+  }
+
+  .order-form-summary-open .menu-panel {
+    display: none;
+  }
+
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Bilah tetap di atas bilah navigasi bawah. */
+  .cart-bar {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--nav-height);
+    z-index: 9;
+    padding: 0.5rem 1rem;
+    border-top: 2px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  .order-form {
+    padding-bottom: 5.5rem; /* ruang untuk bilah ringkas */
+  }
+}
+
+/* Tablet: keranjang tidak pernah lebih tinggi dari layar. Hanya daftar item yang bergulir,
+   sehingga catatan, TOTAL, dan tombol simpan selalu terlihat. */
+@media (min-width: 768px) {
+  .cart {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--nav-height) - 2rem);
+  }
+
+  .cart-lines {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

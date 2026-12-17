@@ -1,0 +1,305 @@
+/* Dashboard (UI-DASHBOARD.md). Warna hanya dari tokens.css. */
+
+.dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dash-head h1 {
+  margin: 0;
+}
+
+/* Tombol pilihan: satu terpilih, ditandai jelas. */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.segmented .btn[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.custom-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--gap);
+  align-items: flex-end;
+}
+
+.custom-range .field {
+  flex: 1 1 10rem;
+}
+
+.custom-range > .btn {
+  margin-bottom: 1.25rem;
+}
+
+.custom-range .field-error {
+  flex-basis: 100%;
+  margin-top: -0.75rem;
+  margin-bottom: 1rem;
+}
+
+.period-label {
+  margin: 0 0 1rem;
+}
+
+.dash-empty {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  font-weight: 700;
+}
+
+/* ---------- Kartu ringkasan ---------- */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+}
+
+.stat-card-warn {
+  border-color: var(--cooking);
+  background: var(--cooking-bg);
+}
+
+.stat-label {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-body);
+}
+
+.stat-aside {
+  font-weight: 400;
+}
+
+.stat-value {
+  margin: 0 0 0.25rem;
+  font-size: 2rem; /* ≥ 32px */
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap; /* angka tidak pernah terpotong */
+}
+
+.stat-note {
+  margin: 0;
+  font-size: var(--font-small);
+}
+
+.help-btn {
+  min-height: var(--touch);
+  margin-left: 0.25rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--font-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.help-text {
+  margin: 0.75rem 0 0;
+  font-size: var(--font-small);
+}
+
+/* ---------- Bagian bawah ---------- */
+.dash-lower {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.dash-section {
+  min-width: 0;
+  padding: 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+}
+
+.dash-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--font-strong);
+}
+
+/* Grafik batang */
+.chart-detail {
+  min-height: 1.6em;
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+
+.chart-max {
+  font-size: 0.875rem; /* ≥ 14px */
+}
+
+.chart-bars {
+  display: flex;
+  align-items: stretch;
+  height: 13.5rem; /* 12rem batang + label tanggal */
+}
+
+.chart-col {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chart-bar-hit {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  min-width: 0;
+  padding: 0 1px;
+  border: 0;
+  border-bottom: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+}
+
+.chart-bar {
+  display: block;
+  width: 100%;
+  max-width: 3rem;
+  margin: 0 auto;
+  min-height: 2px;
+  background: var(--primary);
+}
+
+.chart-bar-selected .chart-bar {
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+}
+
+.chart-label {
+  height: 1.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.table-wrap {
+  overflow-x: auto; /* tabel di dalam kotak, bukan halaman, yang bergulir */
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dash-table th,
+.dash-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dash-table th:first-child,
+.dash-table td:first-child {
+  text-align: left;
+}
+
+/* Menu terlaris */
+.top-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-row {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.top-rank {
+  flex: 0 0 2rem;
+  font-size: var(--font-strong);
+  font-weight: 700;
+}
+
+.top-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.top-name {
+  display: block;
+  font-weight: 700;
+}
+
+.top-bar-line {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.25rem 0;
+}
+
+.top-bar {
+  display: block;
+  flex: 0 1 auto;
+  max-width: calc(100% - 6rem);
+  height: 0.875rem;
+  min-width: 4px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+
+.top-qty {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.top-money {
+  font-size: var(--font-small);
+}
+
+@media (min-width: 1024px) {
+  .dash-lower:has(> :nth-child(2)) {
+    grid-template-columns: 3fr 2fr; /* grafik ±60% */
+    align-items: start;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .stat-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .period-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stat-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: 1.75rem; /* tetap ≥ 24px */
+  }
+}

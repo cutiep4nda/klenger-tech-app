@@ -1,0 +1,26 @@
+{
+  "name": "klenger-tech-app",
+  "private": true,
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web && npm run build -w server",
+    "start": "npm run start -w server",
+    "spike": "npm run spike -w server",
+    "migrate": "npm run migrate -w server",
+    "seed": "npm run seed -w server",
+    "create-user": "npm run create-user -w server",
+    "test": "npm run test -w server && npm run test -w web"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.2.0": true,
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,73 @@
+import { useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router';
+import { ApiError } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
+import { ConfirmDialog } from './ConfirmDialog';
+
+/** Bilah navigasi tetap dengan 3 tujuan (README bagian 5; UI-KASIR.md bagian 2; UI-LOGIN.md bagian 5). */
+export function Layout() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function doLogout() {
+    setBusy(true);
+    setError(null);
+    try {
+      await logout();
+      setConfirming(false);
+      navigate('/login', { replace: true });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.userMessage({ NETWORK: 'Gagal keluar. Periksa koneksi ke tablet kasir, lalu coba lagi.' }) : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <nav className="nav" aria-label="Navigasi utama">
+        <ul>
+          <li>
+            <NavLink to="/kasir" className="nav-link">
+              Kasir
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/dashboard" className="nav-link">
+              Dashboard
+            </NavLink>
+          </li>
+          <li>
+            <button type="button" className="nav-link" onClick={() => setConfirming(true)}>
+              Keluar
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <main className="app-main">
+        <Outlet />
+      </main>
+      <ConfirmDialog
+        open={confirming}
+        title="Keluar dari aplikasi?"
+        confirmLabel="Ya, keluar"
+        busy={busy}
+        onConfirm={() => void doLogout()}
+        onCancel={() => {
+          setConfirming(false);
+          setError(null);
+        }}
+      >
+        <p>Pesanan yang sudah masuk tetap tersimpan.</p>
+        {error && (
+          <p className="alert-error" role="alert">
+            {error}
+          </p>
+        )}
+      </ConfirmDialog>
+    </>
+  );
+}
