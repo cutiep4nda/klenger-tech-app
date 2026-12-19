@@ -36,7 +36,7 @@ Satu kartu di tengah layar, lebar maksimal sekitar 480px, di atas latar polos.
 └────────────────────────────────┘
 ```
 
-- **Nama lapak** diambil dari konfigurasi (`APP_NAME` di `.env`, default "Kasir Lapak").
+- **Nama lapak** diambil dari konfigurasi (`APP_NAME` di `.env`, default "Ayam Klenger").
 - Dua kolom saja. Label di **atas** kolom (bukan placeholder yang menghilang), huruf besar.
 - Tombol "Lihat" (teks, bukan hanya ikon mata) untuk menampilkan/menyembunyikan sandi. Default tersembunyi.
 - `autocomplete="username"` dan `autocomplete="current-password"` agar peramban bisa mengingat dan mengisi otomatis.

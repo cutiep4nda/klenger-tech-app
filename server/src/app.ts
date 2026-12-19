@@ -20,7 +20,7 @@ export interface AppOptions {
   supportContact?: string;
 }
 
-export function createApp({ db, webDist, backupDir = tmpdir(), appName = 'Kasir Lapak', supportContact = '' }: AppOptions) {
+export function createApp({ db, webDist, backupDir = tmpdir(), appName = 'Ayam Klenger', supportContact = '' }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '100kb' }));
 

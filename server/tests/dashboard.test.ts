@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { Knex } from 'knex';
 import { createApp } from '../src/app.js';
 import { setNowForTests } from '../src/clock.js';
+import { config } from '../src/config.js';
 import { createUser } from '../src/services/users.js';
 import { averageOrder, marginPercent } from '../src/services/dashboard.js';
 import { freshDb } from './helpers.js';
@@ -245,5 +246,103 @@ describe('PUT /api/dashboard/capital/:date — modal harian', () => {
   it('wajib login', async () => {
     const res = await request(app).put('/api/dashboard/capital/2026-12-15').send({ amount: 1000 });
     expect(res.status).toBe(401);
+  });
+});
+
+describe('GET /api/dashboard/forecast', () => {
+  const ai = { url: config.aiServiceUrl, key: config.aiServiceApiKey };
+  const sample = {
+    model: 'Ridge',
+    total_7_hari: 228000,
+    forecast: [
+      { tanggal: '2026-12-17', hari: 'Kamis', prediksi: 0, batas_bawah: 0, batas_atas: 0, status: 'libur' },
+      { tanggal: '2026-12-18', hari: 'Jumat', prediksi: 228000.4, batas_bawah: 180000, batas_atas: 285000, status: 'buka' },
+    ],
+  };
+  const stubAi = (impl: () => Promise<Response>) => {
+    const fn = vi.fn(impl);
+    vi.stubGlobal('fetch', fn);
+    return fn;
+  };
+
+  /** Salin pesanan selesai 15 Des ke `n` tanggal lain (1 Nov dst.) agar riwayat cukup panjang. */
+  async function addHistory(n: number) {
+    const base = await db('orders').where({ status: 'done', business_date: '2026-12-15' }).first();
+    for (let i = 0; i < n; i++) {
+      const date = new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10);
+      const { id: _id, ...row } = base;
+      await db('orders').insert({ ...row, business_date: date, order_code: `X${i}`, client_request_id: randomUUID() });
+    }
+  }
+
+  beforeEach(() => {
+    config.aiServiceUrl = 'http://ai.test';
+    config.aiServiceApiKey = 'rahasia';
+  });
+  afterEach(() => {
+    config.aiServiceUrl = ai.url;
+    config.aiServiceApiKey = ai.key;
+    vi.unstubAllGlobals();
+  });
+
+  it('riwayat < 28 hari: INSUFFICIENT_DATA tanpa memanggil AI Service', async () => {
+    const fetchFn = stubAi(async () => Response.json(sample));
+    const res = await get('/api/dashboard/forecast');
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('INSUFFICIENT_DATA');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('mengirim omzet per tanggal (tanpa hari kosong & hari ini) lalu meneruskan tanggal + prediksi', async () => {
+    await addHistory(30);
+    const fetchFn = stubAi(async () => Response.json(sample));
+    const res = await get('/api/dashboard/forecast');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      days: [
+        { date: '2026-12-17', predicted_revenue: 0 },
+        { date: '2026-12-18', predicted_revenue: 228000 },
+      ],
+    });
+
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('http://ai.test/forecast');
+    expect((init.headers as Record<string, string>)['X-API-Key']).toBe('rahasia');
+    const sent = JSON.parse(init.body as string).omzet_harian as { tanggal: string; omzet: number }[];
+    expect(sent).toHaveLength(31); // 30 salinan + 15 Des; 16 Des (tutup) dan 17 Des (hari ini) tidak dikirim
+    expect(new Set(sent.map((d) => d.tanggal)).size).toBe(31);
+    expect(sent.at(-1)).toEqual({ tanggal: '2026-12-15', omzet: 49000, jumlah_transaksi: 2 }); // A + B, tidak ganda
+    expect(sent.every((d) => d.omzet === (d.tanggal === '2026-12-15' ? 49000 : 29000))).toBe(true);
+  });
+
+  it('AI Service mati, error, atau balasan rusak: FORECAST_UNAVAILABLE tanpa detail internal', async () => {
+    await addHistory(30);
+    for (const impl of [
+      async () => { throw new TypeError('fetch failed: ECONNREFUSED 127.0.0.1:8001'); },
+      async () => new Response('Internal Server Error\nTraceback ...', { status: 500 }),
+      async () => new Response('{"detail":"X-API-Key salah"}', { status: 401 }),
+      async () => Response.json({ forecast: [{ tanggal: 'kemarin', prediksi: 1 }] }),
+    ]) {
+      stubAi(impl);
+      const res = await get('/api/dashboard/forecast');
+      expect(res.status).toBe(503);
+      expect(res.body.error.code).toBe('FORECAST_UNAVAILABLE');
+      expect(JSON.stringify(res.body)).not.toMatch(/Traceback|ECONNREFUSED|X-API-Key/);
+    }
+  });
+
+  it('AI Service menolak karena riwayat bersih < 28 hari (422): INSUFFICIENT_DATA', async () => {
+    await addHistory(30);
+    stubAi(async () => new Response('{"detail":"Riwayat omzet terlalu pendek"}', { status: 422 }));
+    const res = await get('/api/dashboard/forecast');
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('INSUFFICIENT_DATA');
+  });
+
+  it('URL AI Service belum diatur: FORECAST_UNAVAILABLE', async () => {
+    await addHistory(30);
+    config.aiServiceUrl = '';
+    const res = await get('/api/dashboard/forecast');
+    expect(res.status).toBe(503);
   });
 });

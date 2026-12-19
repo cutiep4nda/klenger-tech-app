@@ -13,6 +13,7 @@
     "spike": "npm run spike -w server",
     "migrate": "npm run migrate -w server",
     "seed": "npm run seed -w server",
+    "seed:dummy": "npm run seed:dummy -w server",
     "create-user": "npm run create-user -w server",
     "restore": "npm run restore -w server --",
     "test": "npm run test -w server && npm run test -w web"

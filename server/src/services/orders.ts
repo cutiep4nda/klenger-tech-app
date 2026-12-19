@@ -85,7 +85,7 @@ export async function resolveItems(db: Knex, raw: unknown, details: Details): Pr
   return rows;
 }
 
-const orderCode = (businessDate: string, queueNumber: number) =>
+export const orderCode = (businessDate: string, queueNumber: number) =>
   `TRX${businessDate.replaceAll('-', '')}${String(queueNumber).padStart(4, '0')}`;
 
 const isUniqueViolation = (err: unknown, column: string) =>

@@ -7,6 +7,7 @@ import { useBackup } from '../backup/useBackup';
 import { Icon } from '../components/Icon';
 import { Modal } from '../components/Modal';
 import { CapitalForm } from '../dashboard/CapitalForm';
+import { ForecastChart } from '../dashboard/ForecastChart';
 import { ProfitChart } from '../dashboard/ProfitChart';
 import { TopMenus } from '../dashboard/TopMenus';
 import { todayWib } from '../lib/clock';
@@ -157,6 +158,9 @@ export function DashboardPage() {
           <p className="profit-value">{s ? formatRupiah(s.net_profit) : '—'}</p>
         </div>
       </article>
+
+      {/* ---------- Prediksi omzet AI (di atas filter laporan) ---------- */}
+      <ForecastChart />
 
       {/* ---------- Laporan rentang tanggal ---------- */}
       <section className="report" aria-labelledby="report-title">

@@ -20,6 +20,9 @@ export const config = {
   // Hasil build tampilan (npm run build). Bila folder belum ada, server hanya melayani /api.
   webDist: resolve(process.env.WEB_DIST ?? '../web/dist'),
   // Ditampilkan di layar login (UI-LOGIN.md 3–4).
-  appName: process.env.APP_NAME?.trim() || 'Kasir Lapak',
+  appName: process.env.APP_NAME?.trim() || 'Ayam Klenger',
   supportContact: process.env.SUPPORT_CONTACT?.trim() || '',
+  // AI Service (FastAPI) untuk prediksi omzet 7 hari (API.md 6). URL kosong = fitur prediksi tidak tersedia.
+  aiServiceUrl: (process.env.AI_SERVICE_URL?.trim() || '').replace(/\/+$/, ''),
+  aiServiceApiKey: process.env.AI_SERVICE_API_KEY?.trim() || '',
 };

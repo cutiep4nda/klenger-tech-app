@@ -169,7 +169,7 @@ klenger-tech-app/
 - Satu `npm install` di akar memasang kedua workspace. Dependensi dipasang di workspace yang memakainya, bukan di akar.
 - `clock.ts` adalah satu-satunya sumber "waktu sekarang" dan "tanggal hari ini WIB" di server, dan bisa diganti dalam uji (lihat `API.md` bagian 1).
 
-Konfigurasi lewat `.env` (jangan di-commit; sediakan `.env.example` tanpa rahasia): `PORT`, `DB_FILE`, `BACKUP_DIR`, `APP_NAME` (nama lapak di layar login, default "Kasir Lapak"), `SUPPORT_CONTACT` (opsional, kontak tim pengembang di layar login). Tidak perlu `SESSION_SECRET`, karena token sesi dibuat acak dan disimpan sebagai hash (`API.md` bagian 1).
+Konfigurasi lewat `.env` (jangan di-commit; sediakan `.env.example` tanpa rahasia): `PORT`, `DB_FILE`, `BACKUP_DIR`, `APP_NAME` (nama lapak di layar login, default "Ayam Klenger"), `SUPPORT_CONTACT` (opsional, kontak tim pengembang di layar login). Tidak perlu `SESSION_SECRET`, karena token sesi dibuat acak dan disimpan sebagai hash (`API.md` bagian 1).
 
 ## 7. Urutan Kerja (fase dengan titik periksa)
 

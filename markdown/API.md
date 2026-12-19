@@ -193,6 +193,22 @@ Urut `qty` menurun (seri: `revenue` menurun):
 
 `limit` default 10, maksimum 20.
 
+### `GET /api/dashboard/forecast`
+Prediksi omzet 7 hari dari AI Service (`ayam-klenger-ai-service`, model Ridge), tanpa parameter. Server
+mengirim ke `POST {AI_SERVICE_URL}/forecast` (header `X-API-Key: AI_SERVICE_API_KEY`) seluruh riwayat
+omzet pesanan `done` per `business_date` sampai kemarin, satu baris per tanggal. Tanggal tanpa penjualan
+tidak dikirim (AI Service mengenali hari tutup dari tanggal yang tidak ada). Hanya tanggal dan prediksi
+yang diteruskan ke klien:
+
+```json
+{ "days": [ { "date": "2026-12-20", "predicted_revenue": 0 }, { "date": "2026-12-21", "predicted_revenue": 228000 } ] }
+```
+
+| Kode | HTTP | Arti |
+|---|---|---|
+| `INSUFFICIENT_DATA` | 422 | Riwayat < 28 hari berjualan (dicek server dan AI Service). |
+| `FORECAST_UNAVAILABLE` | 503 | AI Service belum diatur, tidak terjangkau (batas 20 detik), atau membalas tidak sesuai. |
+
 ## 7. Backup
 
 ### `GET /api/backup`

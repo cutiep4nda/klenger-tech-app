@@ -9,6 +9,7 @@
     "spike": "tsx scripts/spike-check.ts",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "seed:dummy": "tsx scripts/seed-dummy.ts",
     "create-user": "tsx scripts/create-user.ts",
     "restore": "tsx scripts/restore.ts",
     "test": "vitest run --dir tests"

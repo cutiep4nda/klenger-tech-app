@@ -140,6 +140,53 @@
   color: var(--danger);
 }
 
+/* ---------- Prediksi omzet 7 hari (dashboard/ForecastChart.tsx) ---------- */
+.forecast {
+  margin-bottom: var(--space-6);
+}
+
+.dash-section h2:has(+ .section-subtitle) {
+  margin-bottom: var(--space-1);
+}
+
+.section-subtitle {
+  margin: 0 0 var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--font-small);
+}
+
+/* Tinggi sama dengan grafik (LineChart HEIGHT) agar halaman tidak melompat saat data tiba. */
+.chart-skeleton {
+  height: 260px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--bg-sunken) 25%, var(--bg-page) 50%, var(--bg-sunken) 75%) 0 0 / 200% 100%;
+  animation: chart-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes chart-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-skeleton {
+    animation: none;
+  }
+}
+
+.chart-message {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+  margin: 0;
+  padding: var(--space-5) var(--space-4);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
 /* ---------- Laporan rentang tanggal ---------- */
 .report {
   margin-bottom: var(--space-6);
@@ -169,9 +216,10 @@
   font-size: var(--font-small);
 }
 
-/* Tombol Filter di baris baru, tepat di bawah kolom "Sampai". */
+/* Tombol Filter di baris baru, selebar area filter (laptop: di bawah Dari + Sampai). */
 .range-filter > .btn {
-  grid-column: 2;
+  grid-column: 1 / -1;
+  width: 100%;
 }
 
 .range-error {
@@ -183,10 +231,6 @@
 @media (max-width: 559.98px) {
   .range-filter {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .range-filter > .btn {
-    grid-column: 1;
   }
 }
 

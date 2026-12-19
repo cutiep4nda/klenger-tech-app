@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { HealthResponse } from '../api/types';
 
-export const DEFAULT_APP_NAME = 'Kasir Lapak';
+export const DEFAULT_APP_NAME = 'Ayam Klenger';
 
 export interface AppInfo {
   appName: string;

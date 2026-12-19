@@ -112,3 +112,9 @@ export interface TopMenu {
   revenue: number;
   profit: number;
 }
+
+/** `GET /api/dashboard/forecast` (API.md 6): prediksi omzet AI Service per tanggal. */
+export interface ForecastDay {
+  date: string;
+  predicted_revenue: number;
+}

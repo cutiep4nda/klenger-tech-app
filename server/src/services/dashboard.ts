@@ -1,6 +1,7 @@
 import type { Knex } from 'knex';
-import { validationError } from '../errors.js';
-import { now, todayWib } from '../clock.js';
+import { config } from '../config.js';
+import { AppError, validationError } from '../errors.js';
+import { now, todayWib, wibDate } from '../clock.js';
 import { cancelledCounts, capitalByDate, dailyTotals, doneTotals, itemsSold, topMenus, upsertCapital } from '../db/dashboard.js';
 
 const DAY_MS = 86_400_000;
@@ -113,4 +114,56 @@ export async function setCapital(db: Knex, date: unknown, body: unknown) {
   if (Object.keys(details).length) throw validationError(details);
   await upsertCapital(db, date as string, amount as number, now().toISOString());
   return { date, amount };
+}
+
+/** Batas minimum riwayat dari AI Service (umkm_ai/api.py `_forecast`): 28 hari berisi omzet. */
+export const FORECAST_MIN_DAYS = 28;
+const FORECAST_TIMEOUT_MS = 20_000;
+
+const insufficientData = () =>
+  new AppError(422, 'INSUFFICIENT_DATA', `Riwayat penjualan belum cukup untuk prediksi (minimal ${FORECAST_MIN_DAYS} hari berjualan).`);
+const forecastUnavailable = () =>
+  new AppError(503, 'FORECAST_UNAVAILABLE', 'Layanan prediksi sedang tidak tersedia. Coba lagi nanti.');
+
+/**
+ * `GET /api/dashboard/forecast` — prediksi omzet 7 hari dari AI Service (model Ridge milik AI Service).
+ * Riwayat: semua tanggal sampai kemarin (hari ini belum selesai) yang punya pesanan `done`, satu baris per
+ * tanggal. Tanggal tanpa pesanan sengaja TIDAK dikirim sebagai 0: AI Service mengenali hari tutup dari
+ * tanggal yang tidak ada, dan omzet 0 akan terbaca sebagai hari anomali, bukan hari libur.
+ */
+export async function forecast(db: Knex) {
+  const yesterday = wibDate(new Date(now().getTime() - DAY_MS));
+  const history = await dailyTotals(db, '0000-01-01', yesterday);
+  if (history.length < FORECAST_MIN_DAYS) throw insufficientData();
+  if (!config.aiServiceUrl) throw forecastUnavailable();
+
+  let res: Response;
+  try {
+    res = await fetch(`${config.aiServiceUrl}/forecast`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(config.aiServiceApiKey && { 'X-API-Key': config.aiServiceApiKey }) },
+      body: JSON.stringify({
+        omzet_harian: history.map((d) => ({ tanggal: d.date, omzet: d.revenue, jumlah_transaksi: d.transactions })),
+      }),
+      signal: AbortSignal.timeout(FORECAST_TIMEOUT_MS),
+    });
+  } catch (err) {
+    console.error('AI Service tidak terjangkau:', (err as Error).message);
+    throw forecastUnavailable();
+  }
+  // 422 = riwayat bersih (tanpa hari anomali/libur) masih < 28 hari menurut AI Service.
+  if (res.status === 422) throw insufficientData();
+  if (!res.ok) {
+    console.error(`AI Service membalas HTTP ${res.status}`);
+    throw forecastUnavailable();
+  }
+
+  const body = (await res.json().catch(() => null)) as { forecast?: unknown } | null;
+  if (!body || !Array.isArray(body.forecast)) throw forecastUnavailable();
+  const days = body.forecast.map((f: any) => {
+    const value = Number(f?.prediksi);
+    if (!isRealDate(f?.tanggal) || !Number.isFinite(value)) throw forecastUnavailable();
+    return { date: f.tanggal as string, predicted_revenue: Math.max(0, Math.round(value)) };
+  });
+  return { days };
 }

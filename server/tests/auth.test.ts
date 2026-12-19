@@ -46,7 +46,7 @@ describe('GET /api/health', () => {
       status: 'ok',
       server_time: '2026-12-17T17:30:00.000Z',
       today: '2026-12-18',
-      app_name: 'Kasir Lapak',
+      app_name: 'Ayam Klenger',
       support_contact: '',
     });
   });
