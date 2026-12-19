@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { Order, OrdersResponse } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Icon } from '../components/Icon';
 import { NoticeBanner, type Notice } from '../components/NoticeBanner';
 import { formatDateLong, formatRupiah, formatTime } from '../lib/format';
 import { todayWib } from '../lib/clock';
@@ -75,13 +76,16 @@ export function HistoryPage() {
 
   return (
     <div className="page">
-      <div className="kasir-top">
-        <Link to="/kasir" className="btn">
-          ← Kembali ke antrean
-        </Link>
-      </div>
-      <h1>Riwayat Hari Ini</h1>
-      <p>{formatDateLong(todayWib())}</p>
+      <Link to="/kasir" className="btn btn-link back-link">
+        <Icon name="back" />
+        Kembali ke antrean
+      </Link>
+      <header className="page-head">
+        <div>
+          <h1>Riwayat Hari Ini</h1>
+          <p className="page-subtitle">{formatDateLong(todayWib())}</p>
+        </div>
+      </header>
 
       {notice && <NoticeBanner notice={notice} onDismiss={dismissNotice} />}
       {loadError && (
@@ -113,21 +117,29 @@ export function HistoryPage() {
       </section>
 
       {orders === null && !loadError && <p>Memuat…</p>}
-      {orders?.length === 0 && <p className="queue-empty-col">Belum ada pesanan selesai atau dibatalkan hari ini.</p>}
+      {orders?.length === 0 && (
+        <div className="empty-state">
+          <p>Belum ada pesanan selesai atau dibatalkan hari ini.</p>
+        </div>
+      )}
       {orders && orders.length > 0 && (
         <ul className="history-list">
           {orders.map((o) => (
             <li key={o.id} className={`history-row history-row-${o.status}`}>
               <div className="history-row-head">
                 <span className="order-number">#{o.queue_number}</span>
-                <span>{formatTime(o.created_at)}</span>
+                <span className="order-time">{formatTime(o.created_at)}</span>
                 <span className="history-row-total">{formatRupiah(o.total)}</span>
               </div>
               <OrderItems items={o.items} />
               {o.status === 'done' ? (
-                <p className="history-status">Dibayar {PAYMENT_LABEL[o.payment_method!]}</p>
+                <p className="history-status history-status-done">
+                  <Icon name="check" size={18} />
+                  Dibayar {PAYMENT_LABEL[o.payment_method!]}
+                </p>
               ) : (
                 <p className="history-status history-status-cancelled">
+                  <Icon name="alert" size={18} />
                   Dibatalkan — {CANCEL_REASON_LABEL[o.cancel_reason!]}
                   {o.cancel_note ? ` (${o.cancel_note})` : ''}
                 </p>

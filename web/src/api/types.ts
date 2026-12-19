@@ -85,6 +85,13 @@ export interface DashboardSummary {
   margin_percent: number;
   not_picked_up: { count: number; value: number };
   cancelled_other: { count: number };
+  items_sold: number;
+  /** Jumlah modal yang diisi pemilik pada rentang. */
+  capital: number;
+  /** Jumlah tanggal yang modalnya sudah diisi (0 = belum ada isian). */
+  capital_days: number;
+  /** Uang masuk − modal. */
+  net_profit: number;
 }
 
 export interface DailyEntry {
@@ -92,6 +99,9 @@ export interface DailyEntry {
   revenue: number;
   transactions: number;
   profit: number;
+  /** null = modal hari itu belum diisi. */
+  capital: number | null;
+  net_profit: number;
 }
 
 export interface TopMenu {

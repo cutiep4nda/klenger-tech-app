@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { CancelReason, Order, PaymentMethod } from '../api/types';
+import { BackupReminder } from '../backup/BackupReminder';
+import { useBackup } from '../backup/useBackup';
+import { Icon } from '../components/Icon';
 import { NoticeBanner, type Notice } from '../components/NoticeBanner';
 import { CancelDialog } from '../kasir/CancelDialog';
 import { NoteDialog } from '../kasir/NoteDialog';
@@ -21,6 +24,7 @@ const CLOCK_TICK_MS = 30_000;
 /** Halaman antrean kasir (UI-KASIR.md bagian 3). */
 export function KasirPage() {
   const { orders, offline, reload } = useActiveOrders();
+  const backup = useBackup();
   const navigate = useNavigate();
   const location = useLocation();
   const [tab, setTab] = useState<Tab>('cooking');
@@ -125,8 +129,14 @@ export function KasirPage() {
 
   const column = (key: Tab, title: string, list: Order[], emptyText: string) => (
     <section className={`queue-column ${tab === key ? 'queue-column-active' : ''}`} aria-labelledby={`col-${key}`}>
-      <h2 id={`col-${key}`} className="queue-column-title">
-        {title} ({list.length})
+      <h2 id={`col-${key}`} className={`queue-column-title queue-column-title-${key}`}>
+        <span className="queue-dot" aria-hidden="true" />
+        {title}
+        <span className="queue-count">
+          <span className="visually-hidden">(</span>
+          {list.length}
+          <span className="visually-hidden"> pesanan)</span>
+        </span>
       </h2>
       {list.length ? <ul className="queue-list">{list.map(card)}</ul> : <p className="queue-empty-col">{emptyText}</p>}
     </section>
@@ -136,9 +146,11 @@ export function KasirPage() {
     <div className="page kasir-page">
       <div className="kasir-top">
         <Link to="/kasir/baru" className="btn btn-primary btn-huge">
-          + PESANAN BARU
+          <Icon name="plus" size={26} />
+          Pesanan baru
         </Link>
         <Link to="/kasir/riwayat" className="btn">
+          <Icon name="history" />
           Riwayat hari ini
         </Link>
       </div>
@@ -149,13 +161,16 @@ export function KasirPage() {
         </p>
       )}
       <NoticeBanner notice={notice} onDismiss={dismissNotice} />
+      <BackupReminder backup={backup} />
 
       {orders === null ? (
         <p className="center-message">Memuat antrean…</p>
       ) : orders.length === 0 ? (
-        <p className="center-message">
-          Belum ada pesanan. Tekan <strong>Pesanan Baru</strong> untuk memulai.
-        </p>
+        <div className="empty-state">
+          <p>
+            Belum ada pesanan. Tekan <strong>Pesanan Baru</strong> untuk memulai.
+          </p>
+        </div>
       ) : (
         <>
           {/* Tab hanya tampil di HP (< 768px); di tablet kedua kolom berdampingan. */}
@@ -174,8 +189,8 @@ export function KasirPage() {
             </button>
           </div>
           <div className="queue-columns">
-            {column('cooking', 'SEDANG DIMASAK', cooking, 'Tidak ada pesanan yang sedang dimasak.')}
-            {column('ready', 'SIAP DIAMBIL', ready, 'Belum ada pesanan yang siap diambil.')}
+            {column('cooking', 'Sedang dimasak', cooking, 'Tidak ada pesanan yang sedang dimasak.')}
+            {column('ready', 'Siap diambil', ready, 'Belum ada pesanan yang siap diambil.')}
           </div>
         </>
       )}

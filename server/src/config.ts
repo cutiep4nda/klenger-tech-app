@@ -15,6 +15,8 @@ export const config = {
   host: '0.0.0.0',
   // Jalur relatif dihitung dari folder server/.
   dbFile: resolve(process.env.DB_FILE ?? 'data/kasir.sqlite'),
+  // Tempat berkas backup sementara sebelum dikirim ke perangkat (API.md 7).
+  backupDir: resolve(process.env.BACKUP_DIR ?? 'backups'),
   // Hasil build tampilan (npm run build). Bila folder belum ada, server hanya melayani /api.
   webDist: resolve(process.env.WEB_DIST ?? '../web/dist'),
   // Ditampilkan di layar login (UI-LOGIN.md 3–4).

@@ -1,4 +1,5 @@
 import type { Order } from '../api/types';
+import { Icon } from '../components/Icon';
 import { formatRupiah, formatTime, formatWaiting, minutesSince } from '../lib/format';
 import { waitLevel } from '../lib/orders';
 import { OrderItems } from './OrderItems';
@@ -25,32 +26,46 @@ export function OrderCard({ order, nowMs, busy, onReady, onPay, onBackToCooking,
     <article className={`order-card order-card-${order.status}`} aria-label={`Pesanan #${order.queue_number}`} aria-busy={busy}>
       <header className="order-card-head">
         <span className="order-number">#{order.queue_number}</span>
-        <span>{formatTime(order.created_at)}</span>
-        <span className={`order-wait order-wait-${level}`}>{formatWaiting(minutes)}</span>
+        <span className="order-meta">
+          <span className="order-time">
+            <Icon name="clock" size={18} />
+            {formatTime(order.created_at)}
+          </span>
+          <span className={`order-wait order-wait-${level}`}>
+            {level !== 'normal' && <Icon name="alert" size={18} />}
+            {formatWaiting(minutes)}
+          </span>
+        </span>
       </header>
 
       <OrderItems items={order.items} />
 
       {order.note && (
         <p className="order-note">
-          <span aria-hidden="true">📝 </span>
-          <strong>Catatan:</strong> {order.note}
+          <Icon name="note" size={20} />
+          <span>
+            <strong>Catatan:</strong> {order.note}
+          </span>
         </p>
       )}
 
-      <p className="order-total">{formatRupiah(order.total)}</p>
+      <p className="order-total">
+        <span className="order-total-label">Total</span>
+        <span>{formatRupiah(order.total)}</span>
+      </p>
 
       <div className="order-actions">
         {cooking ? (
-          <button type="button" className="btn btn-primary btn-block" onClick={onReady} disabled={busy}>
-            SIAP DIAMBIL
+          <button type="button" className="btn btn-primary btn-huge btn-block" onClick={onReady} disabled={busy}>
+            <Icon name="check" />
+            Siap diambil
           </button>
         ) : (
-          <button type="button" className="btn btn-primary btn-block" onClick={onPay} disabled={busy}>
-            SELESAI &amp; BAYAR
+          <button type="button" className="btn btn-primary btn-huge btn-block" onClick={onPay} disabled={busy}>
+            Selesai &amp; bayar
           </button>
         )}
-        <div className="btn-row">
+        <div className="btn-row order-secondary">
           {cooking ? (
             <button type="button" className="btn" onClick={onEdit} disabled={busy}>
               Ubah

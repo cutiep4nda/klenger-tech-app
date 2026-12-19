@@ -19,6 +19,25 @@ export function formatRupiah(n: number): string {
   return (n < 0 ? '-' : '') + 'Rp' + formatNumber(Math.abs(n));
 }
 
+/** Label sumbu ringkas: 1250000 → "Rp1,3 jt"; 350000 → "Rp350 rb"; -5000 → "-Rp5 rb". */
+export function formatRupiahShort(n: number): string {
+  const a = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (a >= 1_000_000) return `${sign}Rp${(Math.round(a / 100_000) / 10).toString().replace('.', ',')} jt`;
+  if (a >= 1_000) return `${sign}Rp${Math.round(a / 1_000)} rb`;
+  return `${sign}Rp${a}`;
+}
+
+/**
+ * Isian Rupiah dari pengguna ("150.000", "Rp 150000", "150 000") → 150000.
+ * Hanya angka yang dihitung; null bila kosong atau tidak berisi angka.
+ */
+export function parseRupiahInput(text: string): number | null {
+  const digits = text.replace(/\D/g, '');
+  if (!digits) return null;
+  return Number(digits.replace(/^0+(?=\d)/, ''));
+}
+
 /** 41.6 → "41,6%"; 40 → "40%". */
 export function formatPercent(n: number): string {
   const rounded = Math.round(n * 10) / 10;
@@ -51,6 +70,12 @@ export function formatDateLong(ymd: string): string {
 }
 
 /** "2026-12-16" → "Rabu, 16 Des". */
+/** "2026-12-12" → "12 Des" (label sumbu grafik). */
+export function formatDayMonth(ymd: string): string {
+  const p = dateParts(ymd);
+  return `${p.d} ${MONTHS_SHORT[p.m]}`;
+}
+
 export function formatDayShort(ymd: string): string {
   const p = dateParts(ymd);
   return `${DAYS[p.weekday]}, ${p.d} ${MONTHS_SHORT[p.m]}`;

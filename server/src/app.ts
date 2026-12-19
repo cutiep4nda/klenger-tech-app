@@ -1,9 +1,11 @@
+import { tmpdir } from 'node:os';
 import express from 'express';
 import type { Knex } from 'knex';
 import { now, todayWib } from './clock.js';
 import { errorHandler, notFoundApi } from './errors.js';
 import { requireAuth } from './middleware/auth.js';
 import { authRouter } from './routes/auth.js';
+import { backupRouter } from './routes/backup.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { menusRouter } from './routes/menus.js';
 import { ordersRouter } from './routes/orders.js';
@@ -12,11 +14,13 @@ import { webRouter } from './web.js';
 export interface AppOptions {
   db: Knex;
   webDist?: string;
+  /** Folder berkas backup sementara (BACKUP_DIR). */
+  backupDir?: string;
   appName?: string;
   supportContact?: string;
 }
 
-export function createApp({ db, webDist, appName = 'Kasir Lapak', supportContact = '' }: AppOptions) {
+export function createApp({ db, webDist, backupDir = tmpdir(), appName = 'Kasir Lapak', supportContact = '' }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '100kb' }));
 
@@ -38,6 +42,7 @@ export function createApp({ db, webDist, appName = 'Kasir Lapak', supportContact
   app.use('/api/menus', menusRouter(db));
   app.use('/api/orders', ordersRouter(db));
   app.use('/api/dashboard', dashboardRouter(db));
+  app.use('/api/backup', backupRouter(db, backupDir));
 
   app.use('/api', notFoundApi);
 

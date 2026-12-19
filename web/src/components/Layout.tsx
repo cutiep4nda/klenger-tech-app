@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { useAppInfo } from '../lib/appInfo';
 import { ConfirmDialog } from './ConfirmDialog';
 
 /** Bilah navigasi tetap dengan 3 tujuan (README bagian 5; UI-KASIR.md bagian 2; UI-LOGIN.md bagian 5). */
 export function Layout() {
   const { logout } = useAuth();
+  const { appName } = useAppInfo();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,6 +31,8 @@ export function Layout() {
   return (
     <>
       <nav className="nav" aria-label="Navigasi utama">
+        <div className="nav-inner">
+        <span className="nav-brand">{appName}</span>
         <ul>
           <li>
             <NavLink to="/kasir" className="nav-link">
@@ -46,6 +50,7 @@ export function Layout() {
             </button>
           </li>
         </ul>
+        </div>
       </nav>
       <main className="app-main">
         <Outlet />

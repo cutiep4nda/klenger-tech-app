@@ -47,6 +47,29 @@ export async function dailyTotals(db: Knex, from: string, to: string): Promise<(
   return rows.map((r: any) => ({ date: r.date, revenue: Number(r.revenue), transactions: Number(r.transactions), profit: Number(r.profit) }));
 }
 
+/** Jumlah porsi terjual (pesanan selesai). */
+export async function itemsSold(db: Knex, from: string, to: string): Promise<number> {
+  const row = await db('order_items as i')
+    .join('orders as o', 'o.id', 'i.order_id')
+    .where('o.status', 'done')
+    .whereBetween('o.business_date', [from, to])
+    .first(db.raw('coalesce(sum(i.qty), 0) as qty'));
+  return Number(row.qty);
+}
+
+/** Modal harian yang sudah diisi dalam rentang. Tanggal tanpa baris = belum diisi. */
+export async function capitalByDate(db: Knex, from: string, to: string): Promise<Map<string, number>> {
+  const rows = await db('daily_capital').whereBetween('business_date', [from, to]).select('business_date', 'amount');
+  return new Map(rows.map((r: any) => [r.business_date as string, Number(r.amount)]));
+}
+
+export async function upsertCapital(db: Knex, date: string, amount: number, at: string): Promise<void> {
+  await db('daily_capital')
+    .insert({ business_date: date, amount, updated_at: at })
+    .onConflict('business_date')
+    .merge(['amount', 'updated_at']);
+}
+
 export interface TopMenuRow {
   menu_id: string;
   name: string;

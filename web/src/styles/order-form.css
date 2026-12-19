@@ -1,30 +1,33 @@
-/* Layar Pesanan Baru / Ubah (UI-KASIR.md bagian 4). Warna hanya dari tokens.css. */
-
-.order-form h1 {
-  margin-top: 0;
-}
+/* Layar Pesanan Baru / Ubah (UI-KASIR.md bagian 4). Nilai hanya dari tokens.css. */
 
 .order-form-columns {
   display: grid;
   grid-template-columns: 3fr 2fr; /* ±60% menu, ±40% keranjang */
-  gap: 1.5rem;
+  gap: var(--space-5);
   align-items: start;
 }
 
-/* ---------- Pilihan menu ---------- */
-.menu-category {
-  margin: 1.25rem 0 0.75rem;
-  font-size: var(--font-strong);
+.menu-panel {
+  min-width: 0;
 }
 
-.menu-panel section:first-child .menu-category {
-  margin-top: 0;
+/* ---------- Pilihan menu ---------- */
+.menu-panel section + section {
+  margin-top: var(--space-6);
+}
+
+.menu-category {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .menu-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: var(--gap);
+  gap: var(--space-3);
 }
 
 .menu-card {
@@ -32,84 +35,129 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 6rem;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
+  gap: var(--space-3);
+  min-height: 5.5rem;
+  padding: var(--space-4);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--bg-surface);
   color: var(--text);
   font: inherit;
   text-align: left;
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   touch-action: manipulation; /* tanpa jeda ketuk-ganda: ketukan cepat langsung terhitung */
+  transition:
+    border-color var(--ease),
+    background-color var(--ease),
+    transform var(--ease);
 }
 
-.menu-card-selected {
-  border-width: 3px;
-  border-color: var(--primary);
+.menu-card:hover {
+  border-color: var(--line-strong);
+}
+
+.menu-card:active {
+  transform: scale(0.98);
+}
+
+/* Terpilih: garis biru tebal + latar lembut + lencana jumlah (bukan hanya warna). */
+.menu-card-selected,
+.menu-card-selected:hover {
+  border: 2px solid var(--primary);
+  background: var(--primary-soft);
 }
 
 .menu-card-name {
-  padding-right: 2.5rem; /* ruang untuk lencana */
-  font-weight: 700;
+  padding-right: 2.75rem; /* ruang untuk lencana */
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 .menu-card-price {
+  color: var(--primary);
   font-size: var(--font-strong);
+  font-weight: var(--weight-bold);
 }
 
 .menu-card-badge {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
+  top: var(--space-3);
+  right: var(--space-3);
   min-width: 2.25rem;
-  padding: 0.125rem 0.5rem;
-  border-radius: 999px;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--on-primary);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   text-align: center;
 }
 
 /* ---------- Keranjang ---------- */
 .cart-panel {
+  min-width: 0;
   position: sticky;
-  top: calc(var(--nav-height) + 1rem);
+  top: calc(var(--nav-height) + var(--space-4));
 }
 
 .cart {
-  padding: 1rem;
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--bg-surface);
+  box-shadow: var(--shadow);
 }
 
 .cart-title {
-  margin: 0 0 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 var(--space-3);
   font-size: var(--font-strong);
 }
 
+.cart-count {
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--font-body);
+}
+
+.cart-empty {
+  padding: var(--space-5) var(--space-4);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .cart-lines {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
   padding: 0;
   list-style: none;
 }
 
 .cart-line {
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-line:first-child {
+  padding-top: 0;
 }
 
 .cart-line-name {
-  margin-bottom: 0.5rem;
-  font-weight: 700;
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-bold);
 }
 
 .cart-line-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-3);
   align-items: center;
 }
 
@@ -117,46 +165,52 @@
   width: var(--touch);
   padding: 0;
   font-size: var(--font-title);
-  touch-action: manipulation;
+  line-height: 1;
 }
 
 .qty-value {
   min-width: 2.5rem;
   font-size: var(--font-strong);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   text-align: center;
 }
 
 .cart-line-subtotal {
   margin-left: auto;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
 }
 
-.btn-link {
-  border-color: transparent;
-  background: transparent;
-  text-decoration: underline;
+.cart .btn-link {
+  color: var(--danger);
 }
 
 .cart-total {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  margin: 1rem 0;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--bg-page);
   font-size: var(--font-strong);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .cart-total span {
-  font-size: 2.25rem; /* huruf paling besar di layar (UI-KASIR.md 4.3) */
+  font-size: var(--font-display); /* huruf paling besar di layar (UI-KASIR.md 4.3) */
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .cart .alert-error {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 .cart-cancel {
-  margin-top: var(--gap);
+  margin-top: var(--space-3);
 }
 
 .cart-bar {
@@ -186,21 +240,79 @@
     grid-template-columns: 1fr;
   }
 
+  /* HP: satu baris per menu. Nama mendapat ruang dulu; bila tidak cukup (huruf diperbesar, layar 360px),
+     harga + lencana turun ke baris kedua di kanan, bukan mendesak nama atau keluar dari kartu. */
+  .menu-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-height: var(--touch-lg);
+  }
+
+  .menu-card-name {
+    flex: 1 1 9rem;
+    min-width: 0;
+    padding-right: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .menu-card-price {
+    flex: 0 0 auto;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .menu-card-badge {
+    position: static;
+  }
+
+  .cart {
+    padding: var(--space-4);
+  }
+
   /* Bilah tetap di atas bilah navigasi bawah. */
   .cart-bar {
     display: block;
     position: fixed;
     left: 0;
     right: 0;
-    bottom: var(--nav-height);
+    bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
     z-index: 9;
-    padding: 0.5rem 1rem;
-    border-top: 2px solid var(--border);
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--line);
     background: var(--bg-surface);
+    box-shadow: 0 -4px 16px rgb(31 31 31 / 0.06);
+  }
+
+  /* Kiri: jumlah item dan total; kanan: aksi. */
+  .cart-bar .btn-primary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-3);
+    justify-items: start;
+    padding-block: var(--space-2);
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  .cart-bar-count {
+    font-weight: var(--weight-medium);
+  }
+
+  .cart-bar-total {
+    grid-row: 2;
+    font-size: var(--font-strong);
+  }
+
+  .cart-bar-action {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
   }
 
   .order-form {
-    padding-bottom: 5.5rem; /* ruang untuk bilah ringkas */
+    padding-bottom: 6rem; /* ruang untuk bilah ringkas */
   }
 }
 

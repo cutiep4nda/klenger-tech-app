@@ -57,7 +57,7 @@ export function CancelDialog({ order, onConfirm, onClose }: Props) {
           disabled={!valid}
           onClick={() => reason && onConfirm(reason, reason === 'other' ? note.trim() : null)}
         >
-          YA, BATALKAN
+          Ya, batalkan
         </button>
       </div>
     </Modal>

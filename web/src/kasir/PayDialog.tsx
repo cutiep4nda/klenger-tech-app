@@ -17,7 +17,7 @@ export function PayDialog({ order, onPay, onClose }: Props) {
       <p className="dialog-question">Pembayaran diterima dengan:</p>
       <div className="pay-options">
         <button type="button" className="btn btn-primary btn-huge" onClick={() => onPay('cash')}>
-          TUNAI (CASH)
+          Tunai (Cash)
         </button>
         <button type="button" className="btn btn-primary btn-huge" onClick={() => onPay('qris')}>
           QRIS

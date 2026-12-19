@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { api, ApiError } from '../api/client';
-import type { HealthResponse, LoginResponse } from '../api/types';
+import type { LoginResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { Icon } from '../components/Icon';
+import { useAppInfo } from '../lib/appInfo';
 
 // UI-LOGIN.md. Teks pesan persis dari bagian 4.
 const UNREACHABLE =
   'Tidak bisa terhubung ke tablet kasir. Pastikan tablet menyala dan HP terhubung ke Wi-Fi yang sama.';
-const DEFAULT_APP_NAME = 'Kasir Lapak';
 
 interface FieldErrors {
   username?: string;
@@ -28,8 +29,7 @@ export function LoginPage() {
   const location = useLocation();
   const returnTo = safeReturnPath((location.state as { from?: unknown } | null)?.from);
 
-  const [appName, setAppName] = useState(DEFAULT_APP_NAME);
-  const [supportContact, setSupportContact] = useState('');
+  const { appName, supportContact } = useAppInfo();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -37,17 +37,6 @@ export function LoginPage() {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const submitRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    api<HealthResponse>('GET', '/health')
-      .then((h) => {
-        setAppName(h.app_name || DEFAULT_APP_NAME);
-        setSupportContact(h.support_contact);
-        document.title = h.app_name || DEFAULT_APP_NAME;
-      })
-      // Server tidak terjangkau: tetap pakai nama bawaan; pesan muncul saat mencoba masuk.
-      .catch(() => undefined);
-  }, []);
 
   if (status === 'signed-in') return <Navigate to={returnTo} replace />;
 
@@ -83,6 +72,9 @@ export function LoginPage() {
     <main className="login-page">
       <div className="login-card">
         <header className="login-header">
+          <span className="login-mark" aria-hidden="true">
+            {appName.trim().charAt(0).toUpperCase()}
+          </span>
           <h1 className="login-title">{appName}</h1>
           <p className="login-subtitle">Kasir &amp; Penjualan</p>
         </header>
@@ -165,7 +157,14 @@ export function LoginPage() {
           )}
 
           <button ref={submitRef} type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-            {submitting ? 'Memeriksa…' : '✔ MASUK'}
+            {submitting ? (
+              'Memeriksa…'
+            ) : (
+              <>
+                <Icon name="check" />
+                Masuk
+              </>
+            )}
           </button>
         </form>
       </div>

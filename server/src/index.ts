@@ -14,7 +14,7 @@ await migrateLatest(db);
 await deleteExpiredSessions(db, now().toISOString());
 
 // Express 5 memanggil callback ini juga saat gagal (mis. port sudah dipakai), dengan argumen error.
-createApp({ db, webDist: config.webDist, appName: config.appName, supportContact: config.supportContact }).listen(config.port, config.host, async (err?: Error) => {
+createApp({ db, webDist: config.webDist, backupDir: config.backupDir, appName: config.appName, supportContact: config.supportContact }).listen(config.port, config.host, async (err?: Error) => {
   if (err) {
     const inUse = (err as NodeJS.ErrnoException).code === 'EADDRINUSE';
     console.error(

@@ -1,181 +1,246 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import type { DailyEntry, DashboardSummary, TopMenu } from '../api/types';
-import { DailyChart } from '../dashboard/DailyChart';
+import { BackupBox } from '../backup/BackupBox';
+import { BackupReminder } from '../backup/BackupReminder';
+import { useBackup } from '../backup/useBackup';
+import { Icon } from '../components/Icon';
+import { Modal } from '../components/Modal';
+import { CapitalForm } from '../dashboard/CapitalForm';
+import { ProfitChart } from '../dashboard/ProfitChart';
 import { TopMenus } from '../dashboard/TopMenus';
 import { todayWib } from '../lib/clock';
-import { formatDateRange, formatPercent, formatRupiah } from '../lib/format';
-import { presetRange, validateCustomRange, type Preset, type Range } from '../lib/period';
+import { formatDateLong, formatDateRange, formatNumber, formatRupiah } from '../lib/format';
+import { presetRange, validateCustomRange, type Range } from '../lib/period';
 
-interface Data {
-  summary: DashboardSummary;
+const LOAD_ERROR = 'Data tidak bisa dimuat. Pastikan terhubung ke Wi-Fi yang sama dengan tablet kasir.';
+const loadMessage = (err: unknown) =>
+  err instanceof ApiError ? err.userMessage({ NETWORK: LOAD_ERROR, INTERNAL: LOAD_ERROR }) : LOAD_ERROR;
+
+interface Report {
   days: DailyEntry[];
   menus: TopMenu[];
 }
 
-const LOAD_ERROR = 'Data tidak bisa dimuat. Pastikan terhubung ke Wi-Fi yang sama dengan tablet kasir.';
-const PRESETS: [Exclude<Preset, 'custom'>, string][] = [
-  ['today', 'Hari ini'],
-  ['week', '7 hari terakhir'],
-  ['month', 'Bulan ini'],
-];
-
-/** Dashboard (UI-DASHBOARD.md). Dibaca, bukan dioperasikan: dimuat saat dibuka dan saat periode diganti. */
+/**
+ * Dashboard: ringkasan hari ini (uang masuk, modal, keuntungan) di atas, lalu laporan rentang tanggal
+ * (grafik keuntungan + 3 menu terlaris), lalu cadangan data.
+ * Tanpa tombol muat ulang: data dimuat saat halaman dibuka (termasuk tarik-ke-bawah di HP) dan saat
+ * jendela aktif lagi.
+ */
 export function DashboardPage() {
-  const [preset, setPreset] = useState<Preset>('today');
-  const [range, setRange] = useState<Range>(() => presetRange('today', todayWib()));
-  const [custom, setCustom] = useState<Range>({ from: '', to: '' });
-  const [customError, setCustomError] = useState('');
-  const [data, setData] = useState<Data | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [showHelp, setShowHelp] = useState(false);
+  const backup = useBackup();
+  const [today, setToday] = useState(todayWib);
+  const [todaySum, setTodaySum] = useState<DashboardSummary | null>(null);
+  const [todayError, setTodayError] = useState('');
 
-  const load = useCallback(async (r: Range) => {
-    setLoading(true);
-    setError('');
+  const [range, setRange] = useState<Range>(() => presetRange('week', todayWib()));
+  const [draft, setDraft] = useState<Range>(range);
+  const [rangeError, setRangeError] = useState('');
+  const [report, setReport] = useState<Report | null>(null);
+  const [reportLoading, setReportLoading] = useState(true);
+  const [reportError, setReportError] = useState('');
+
+  const [editing, setEditing] = useState<DailyEntry | null>(null);
+  const reportReq = useRef(0);
+
+  const loadToday = useCallback(async () => {
+    const t = todayWib();
+    setToday(t);
+    try {
+      setTodaySum(await api<DashboardSummary>('GET', `/dashboard/summary?from=${t}&to=${t}`));
+      setTodayError('');
+    } catch (err) {
+      setTodayError(loadMessage(err));
+    }
+  }, []);
+
+  const loadReport = useCallback(async (r: Range) => {
+    const req = ++reportReq.current; // abaikan jawaban permintaan lama bila filter diganti cepat
+    setReportLoading(true);
     const q = `from=${r.from}&to=${r.to}`;
     try {
-      const [summary, daily, top] = await Promise.all([
-        api<DashboardSummary>('GET', `/dashboard/summary?${q}`),
+      const [daily, top] = await Promise.all([
         api<{ days: DailyEntry[] }>('GET', `/dashboard/daily?${q}`),
-        api<{ menus: TopMenu[] }>('GET', `/dashboard/top-menus?${q}&limit=20`),
+        api<{ menus: TopMenu[] }>('GET', `/dashboard/top-menus?${q}&limit=3`),
       ]);
-      setData({ summary, days: daily.days, menus: top.menus });
+      if (req !== reportReq.current) return;
+      setReport({ days: daily.days, menus: top.menus });
+      setReportError('');
     } catch (err) {
-      setData(null);
-      setError(err instanceof ApiError ? err.userMessage({ NETWORK: LOAD_ERROR, INTERNAL: LOAD_ERROR }) : LOAD_ERROR);
+      if (req === reportReq.current) setReportError(loadMessage(err));
     } finally {
-      setLoading(false);
+      if (req === reportReq.current) setReportLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void load(range);
-  }, [load, range]);
+    void loadToday();
+  }, [loadToday]);
 
-  function choose(p: Exclude<Preset, 'custom'>) {
-    setPreset(p);
-    setCustomError('');
-    setRange(presetRange(p, todayWib())); // "hari ini" dihitung ulang dari jam server setiap memilih
+  useEffect(() => {
+    void loadReport(range);
+  }, [loadReport, range]);
+
+  // Tablet bisa dibiarkan terbuka berhari-hari: segarkan saat kembali ke halaman ini.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      void loadToday();
+      void loadReport(range);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [loadToday, loadReport, range]);
+
+  function applyFilter(e: FormEvent) {
+    e.preventDefault();
+    const msg = validateCustomRange(draft.from, draft.to, todayWib());
+    setRangeError(msg ?? '');
+    if (!msg) setRange({ ...draft });
   }
 
-  function applyCustom() {
-    const msg = validateCustomRange(custom.from, custom.to, todayWib());
-    setCustomError(msg ?? '');
-    if (!msg) setRange({ ...custom });
+  /** Modal berubah: angka hari ini dan laporan ikut diperbarui. */
+  function capitalSaved() {
+    void loadToday();
+    void loadReport(range);
   }
 
-  const s = data?.summary;
-  const empty = s !== undefined && s.transactions === 0;
+  const s = todaySum;
+  const capitalToday = s && s.capital_days > 0 ? s.capital : null;
 
   return (
     <div className="page dashboard">
-      <div className="dash-head">
-        <h1>Dashboard</h1>
-        <button type="button" className="btn" onClick={() => void load(range)} disabled={loading}>
-          ↻ Muat ulang
-        </button>
-      </div>
-
-      <div className="segmented period-picker" role="group" aria-label="Pilih periode">
-        {PRESETS.map(([p, label]) => (
-          <button key={p} type="button" className="btn" aria-pressed={preset === p} onClick={() => choose(p)}>
-            {label}
-          </button>
-        ))}
-        <button
-          type="button"
-          className="btn"
-          aria-pressed={preset === 'custom'}
-          onClick={() => {
-            setPreset('custom');
-            setCustom((c) => (c.from ? c : { ...range }));
-          }}
-        >
-          Pilih tanggal
-        </button>
-      </div>
-
-      {preset === 'custom' && (
-        <div className="custom-range">
-          <div className="field">
-            <label className="field-label" htmlFor="range-from">Dari</label>
-            <input id="range-from" type="date" className="field-input" max={todayWib()} value={custom.from}
-              onChange={(e) => setCustom({ ...custom, from: e.target.value })} />
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="range-to">Sampai</label>
-            <input id="range-to" type="date" className="field-input" max={todayWib()} value={custom.to}
-              onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
-          </div>
-          <button type="button" className="btn btn-primary" onClick={applyCustom}>
-            Tampilkan
-          </button>
-          {customError && <p className="field-error" role="alert">{customError}</p>}
+      <header className="page-head dash-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p className="page-subtitle">Hari ini, {formatDateLong(today)}</p>
         </div>
+      </header>
+
+      <BackupReminder backup={backup} />
+
+      {todayError && (
+        <p className="alert-error" role="alert">
+          {todayError}
+        </p>
       )}
 
-      <p className="period-label">
-        Menampilkan: <strong>{formatDateRange(range.from, range.to)}</strong>
-      </p>
+      {/* ---------- Hari ini ---------- */}
+      <div className="money-cards" aria-busy={!s}>
+        <article className="money-card money-card-in">
+          <h2 className="money-label">
+            <Icon name="trendUp" size={18} />
+            Pemasukan
+          </h2>
+          <p className="money-value">{s ? formatRupiah(s.revenue) : '—'}</p>
+          <p className="money-caption">
+            {s ? `${formatNumber(s.items_sold)} menu terjual dari ${formatNumber(s.transactions)} pesanan` : 'Memuat…'}
+          </p>
+        </article>
 
-      {error ? (
-        <div className="notice notice-error" role="alert">
-          <span className="notice-text">{error}</span>
-          <button type="button" className="btn" onClick={() => void load(range)}>
-            Coba lagi
-          </button>
+        <article className="money-card money-card-out">
+          <h2 className="money-label">
+            <Icon name="wallet" size={18} />
+            Modal
+          </h2>
+          <p className={`money-value${capitalToday === null ? ' money-value-empty' : ''}`}>
+            {capitalToday === null ? (s ? 'Belum diisi' : '—') : formatRupiah(capitalToday)}
+          </p>
+          {s && <CapitalForm key={today} date={today} current={capitalToday} onSaved={capitalSaved} />}
+        </article>
+      </div>
+
+      <article className={`profit-card${s && s.net_profit < 0 ? ' profit-card-neg' : ''}`}>
+        <div>
+          <h2 className="money-label">Keuntungan hari ini</h2>
+          <p className="profit-value">{s ? formatRupiah(s.net_profit) : '—'}</p>
         </div>
-      ) : (
-        <>
-          {empty && !loading && <p className="dash-empty">Belum ada pesanan selesai pada periode ini.</p>}
-          <div className="stat-cards" aria-busy={loading}>
-            <article className="stat-card">
-              <h2 className="stat-label">Uang masuk <span className="stat-aside">(omzet)</span></h2>
-              <p className="stat-value">{s && !loading ? formatRupiah(s.revenue) : 'Memuat…'}</p>
-              <p className="stat-note">dari pesanan yang sudah selesai</p>
-            </article>
-            <article className="stat-card">
-              <h2 className="stat-label">Pesanan selesai</h2>
-              <p className="stat-value">{s && !loading ? s.transactions : 'Memuat…'}</p>
-              <p className="stat-note">{s && !loading ? `rata-rata ${formatRupiah(s.average_order)} per pesanan` : '\u00a0'}</p>
-            </article>
-            <article className="stat-card">
-              <h2 className="stat-label">
-                Perkiraan keuntungan{' '}
-                <button type="button" className="help-btn" aria-expanded={showHelp} onClick={() => setShowHelp(!showHelp)}>
-                  ? Apa ini?
-                </button>
-              </h2>
-              <p className="stat-value">{s && !loading ? formatRupiah(s.profit) : 'Memuat…'}</p>
-              <p className="stat-note">{s && !loading ? `sekitar ${formatPercent(s.margin_percent)} dari uang masuk` : '\u00a0'}</p>
-              {showHelp && (
-                <p className="help-text">Perkiraan keuntungan = uang masuk dikurangi modal bahan menurut harga modal tiap menu.</p>
-              )}
-            </article>
-            <article className="stat-card stat-card-warn">
-              <h2 className="stat-label">Tidak diambil</h2>
-              {s && !loading && s.not_picked_up.count === 0 ? (
-                <p className="stat-value">Tidak ada. Bagus!</p>
-              ) : (
-                <>
-                  <p className="stat-value">{s && !loading ? `${s.not_picked_up.count} pesanan` : 'Memuat…'}</p>
-                  <p className="stat-note">
-                    {s && !loading ? `senilai ${formatRupiah(s.not_picked_up.value)} (tidak dihitung sebagai uang masuk)` : '\u00a0'}
-                  </p>
-                </>
-              )}
-            </article>
-          </div>
+      </article>
 
-          {data && !loading && (
-            <div className="dash-lower">
-              {range.from !== range.to && <DailyChart days={data.days} />}
-              <TopMenus menus={data.menus} />
-            </div>
+      {/* ---------- Laporan rentang tanggal ---------- */}
+      <section className="report" aria-labelledby="report-title">
+        <div className="section-head">
+          <h2 id="report-title" className="report-title">
+            Laporan
+          </h2>
+          <span className="page-subtitle">{formatDateRange(range.from, range.to)}</span>
+        </div>
+
+        <form className="range-filter" onSubmit={applyFilter} noValidate>
+          <div className="field">
+            <label className="field-label" htmlFor="range-from">
+              Dari
+            </label>
+            <input
+              id="range-from"
+              type="date"
+              className="field-input"
+              max={today}
+              value={draft.from}
+              onChange={(e) => setDraft({ ...draft, from: e.target.value })}
+            />
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor="range-to">
+              Sampai
+            </label>
+            <input
+              id="range-to"
+              type="date"
+              className="field-input"
+              max={today}
+              value={draft.to}
+              onChange={(e) => setDraft({ ...draft, to: e.target.value })}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={reportLoading}>
+            <Icon name="calendar" size={18} />
+            Filter
+          </button>
+          {rangeError && (
+            <p className="field-error range-error" role="alert">
+              {rangeError}
+            </p>
           )}
-        </>
+        </form>
+
+        {reportError ? (
+          <div className="alert-error" role="alert">
+            <p>{reportError}</p>
+            <button type="button" className="btn btn-sm" onClick={() => void loadReport(range)}>
+              Coba lagi
+            </button>
+          </div>
+        ) : !report ? (
+          <p className="center-message">Memuat laporan…</p>
+        ) : (
+          <div className="report-grid" aria-busy={reportLoading}>
+            <ProfitChart days={report.days} onEditCapital={setEditing} />
+            <TopMenus menus={report.menus} />
+          </div>
+        )}
+      </section>
+
+      <BackupBox backup={backup} />
+
+      {editing && (
+        <Modal title={`Modal ${formatDateLong(editing.date)}`} onClose={() => setEditing(null)}>
+          <CapitalForm
+            date={editing.date}
+            current={editing.capital}
+            autoFocus
+            onSaved={(amount) => {
+              setEditing({ ...editing, capital: amount });
+              capitalSaved();
+            }}
+          />
+          <div className="btn-row dialog-actions">
+            <button type="button" className="btn" onClick={() => setEditing(null)}>
+              Tutup
+            </button>
+          </div>
+        </Modal>
       )}
     </div>
   );

@@ -1,12 +1,13 @@
 import type { Knex } from 'knex';
 import { validationError } from '../errors.js';
-import { cancelledCounts, dailyTotals, doneTotals, topMenus } from '../db/dashboard.js';
+import { now, todayWib } from '../clock.js';
+import { cancelledCounts, capitalByDate, dailyTotals, doneTotals, itemsSold, topMenus, upsertCapital } from '../db/dashboard.js';
 
 const DAY_MS = 86_400_000;
 const MAX_SPAN_DAYS = 366;
 
 /** Tanggal YYYY-MM-DD yang benar-benar ada (menolak 2026-02-30). */
-function isRealDate(s: unknown): s is string {
+export function isRealDate(s: unknown): s is string {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   return new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 }
@@ -37,7 +38,13 @@ export function marginPercent(profit: number, revenue: number): number {
 
 export async function summary(db: Knex, query: Record<string, unknown>) {
   const { from, to } = parseRange(query);
-  const [t, c] = await Promise.all([doneTotals(db, from, to), cancelledCounts(db, from, to)]);
+  const [t, c, sold, cap] = await Promise.all([
+    doneTotals(db, from, to),
+    cancelledCounts(db, from, to),
+    itemsSold(db, from, to),
+    capitalByDate(db, from, to),
+  ]);
+  const capital = [...cap.values()].reduce((a, b) => a + b, 0);
   return {
     from,
     to,
@@ -48,18 +55,33 @@ export async function summary(db: Knex, query: Record<string, unknown>) {
     margin_percent: marginPercent(t.profit, t.revenue),
     not_picked_up: { count: c.npuCount, value: c.npuValue },
     cancelled_other: { count: c.otherCount },
+    items_sold: sold,
+    // Modal diisi pemilik. `capital_days` = jumlah tanggal yang modalnya sudah diisi (0 = belum ada isian).
+    capital,
+    capital_days: cap.size,
+    net_profit: t.revenue - capital,
   };
 }
 
 /** Satu entri per tanggal, termasuk hari tanpa penjualan (bernilai 0). */
 export async function daily(db: Knex, query: Record<string, unknown>) {
   const { from, to } = parseRange(query);
-  const byDate = new Map((await dailyTotals(db, from, to)).map((d) => [d.date, d]));
+  const [totals, cap] = await Promise.all([dailyTotals(db, from, to), capitalByDate(db, from, to)]);
+  const byDate = new Map(totals.map((d) => [d.date, d]));
   const days = [];
   for (let t = Date.parse(from); t <= Date.parse(to); t += DAY_MS) {
     const date = new Date(t).toISOString().slice(0, 10);
     const d = byDate.get(date);
-    days.push({ date, revenue: d?.revenue ?? 0, transactions: d?.transactions ?? 0, profit: d?.profit ?? 0 });
+    const revenue = d?.revenue ?? 0;
+    const capital = cap.get(date) ?? null; // null = modal belum diisi
+    days.push({
+      date,
+      revenue,
+      transactions: d?.transactions ?? 0,
+      profit: d?.profit ?? 0,
+      capital,
+      net_profit: revenue - (capital ?? 0),
+    });
   }
   return { days };
 }
@@ -75,4 +97,20 @@ export async function topMenusReport(db: Knex, query: Record<string, unknown>) {
     limit = n;
   }
   return { menus: await topMenus(db, from, to, limit) };
+}
+
+export const MAX_CAPITAL = 1_000_000_000;
+
+/** `PUT /api/dashboard/capital/:date` — isi/ubah modal satu tanggal (hari ini atau sebelumnya). */
+export async function setCapital(db: Knex, date: unknown, body: unknown) {
+  const details: Record<string, string> = {};
+  if (!isRealDate(date)) details.date = 'Tanggal tidak valid, format YYYY-MM-DD.';
+  else if (date > todayWib()) details.date = 'Modal tidak bisa diisi untuk tanggal yang belum terjadi.';
+  const amount = (body as { amount?: unknown } | null)?.amount;
+  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 0 || amount > MAX_CAPITAL) {
+    details.amount = 'Modal harus angka bulat Rupiah, 0 sampai 1.000.000.000.';
+  }
+  if (Object.keys(details).length) throw validationError(details);
+  await upsertCapital(db, date as string, amount as number, now().toISOString());
+  return { date, amount };
 }

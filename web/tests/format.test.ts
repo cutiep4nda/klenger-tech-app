@@ -70,3 +70,28 @@ describe('lama menunggu', () => {
     [75, '1 jam 15 menit lalu'],
   ])('formatWaiting(%d) = %s', (m, s) => expect(formatWaiting(m)).toBe(s));
 });
+
+import { formatRupiahShort, parseRupiahInput } from '../src/lib/format';
+
+describe('formatRupiahShort (label sumbu grafik)', () => {
+  it('jt / rb / satuan, termasuk negatif', () => {
+    expect(formatRupiahShort(1_250_000)).toBe('Rp1,3 jt');
+    expect(formatRupiahShort(2_000_000)).toBe('Rp2 jt');
+    expect(formatRupiahShort(350_000)).toBe('Rp350 rb');
+    expect(formatRupiahShort(-5_000)).toBe('-Rp5 rb');
+    expect(formatRupiahShort(0)).toBe('Rp0');
+  });
+});
+
+describe('parseRupiahInput (isian modal)', () => {
+  it('mengambil angka saja', () => {
+    expect(parseRupiahInput('150.000')).toBe(150000);
+    expect(parseRupiahInput('Rp 150000')).toBe(150000);
+    expect(parseRupiahInput('0')).toBe(0);
+    expect(parseRupiahInput('007')).toBe(7);
+  });
+  it('kosong / tanpa angka → null', () => {
+    expect(parseRupiahInput('')).toBeNull();
+    expect(parseRupiahInput('Rp')).toBeNull();
+  });
+});

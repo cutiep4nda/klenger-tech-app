@@ -3,6 +3,7 @@ import { useBlocker, useNavigate, useSearchParams } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { MenuCategory, MenusResponse, Order } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Icon } from '../components/Icon';
 import { addOne, cartTotal, itemCount, removeLine, removeOne, type CartLine } from '../lib/cart';
 import { clearDraft, draftKey, loadDraft, newRequestId, saveDraft } from '../lib/draft';
 import { formatRupiah } from '../lib/format';
@@ -156,13 +157,16 @@ export function OrderFormPage() {
   if (!ready || !categories) return <p className="center-message">Memuat menu…</p>;
 
   const title = editId === null ? 'Pesanan Baru' : 'Ubah Pesanan';
-  const saveLabel = editId === null ? 'MASUKKAN KE ANTREAN' : 'SIMPAN PERUBAHAN';
+  const saveLabel = editId === null ? 'Masukkan ke antrean' : 'Simpan perubahan';
 
   const summary = (
     <section className="cart" aria-label="Ringkasan pesanan">
-      <h2 className="cart-title">Ringkasan pesanan</h2>
+      <h2 className="cart-title">
+        Ringkasan pesanan
+        {count > 0 && <span className="cart-count">{count} item</span>}
+      </h2>
       {cart.length === 0 ? (
-        <p>Belum ada menu dipilih. Ketuk menu untuk menambah.</p>
+        <p className="cart-empty">Belum ada menu dipilih. Ketuk menu untuk menambah.</p>
       ) : (
         <ul className="cart-lines">
           {cart.map((l) => {
@@ -231,9 +235,17 @@ export function OrderFormPage() {
 
   return (
     <div className={`page order-form ${showSummary ? 'order-form-summary-open' : ''}`}>
-      <h1>{title}</h1>
+      <header className="page-head">
+        <h1>{title}</h1>
+      </header>
       <div className="order-form-columns">
         <div className="menu-panel">
+          {/* Database tanpa menu (seed belum dijalankan): jelaskan, jangan tampilkan layar kosong. */}
+          {categories.length === 0 && (
+            <p className="notice notice-error" role="alert">
+              Belum ada menu yang bisa dipilih. Hubungi tim pengembang untuk mengisi daftar menu.
+            </p>
+          )}
           {categories.map((c) => (
             <section key={c.id} aria-labelledby={`cat-${c.id}`}>
               <h2 id={`cat-${c.id}`} className="menu-category">
@@ -270,11 +282,14 @@ export function OrderFormPage() {
       <div className="cart-bar">
         {showSummary ? (
           <button type="button" className="btn btn-block" onClick={() => setShowSummary(false)}>
-            ← Kembali ke menu
+            <Icon name="back" />
+            Kembali ke menu
           </button>
         ) : (
           <button type="button" className="btn btn-primary btn-block" onClick={() => setShowSummary(true)}>
-            {count} item · {formatRupiah(total)} — LIHAT PESANAN
+            <span className="cart-bar-count">{count} item</span>
+            <span className="cart-bar-total">{formatRupiah(total)}</span>
+            <span className="cart-bar-action">Lihat pesanan</span>
           </button>
         )}
       </div>

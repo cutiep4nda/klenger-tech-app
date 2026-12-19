@@ -1,30 +1,18 @@
-import { useState } from 'react';
 import type { TopMenu } from '../api/types';
 import { formatRupiah } from '../lib/format';
 
-type SortBy = 'qty' | 'profit';
-
 const TAG: Record<string, string> = { 'Paket Hemat': 'Hemat', 'Paket Jumbo': 'Jumbo', 'Lauk & Tambahan': 'Tambahan' };
 
-/** Menu terlaris 1–10 (UI-DASHBOARD.md 4.3). `menus` berisi hingga 20 baris urut jumlah terjual dari server. */
+/** 3 menu paling sering dibeli pada rentang terpilih: jumlah porsi dan uang masuk. Urutan dari server (qty). */
 export function TopMenus({ menus }: { menus: TopMenu[] }) {
-  const [sortBy, setSortBy] = useState<SortBy>('qty');
-  const rows = (sortBy === 'qty' ? menus : [...menus].sort((a, b) => b.profit - a.profit || b.qty - a.qty)).slice(0, 10);
+  const rows = menus.slice(0, 3);
   const maxQty = Math.max(1, ...rows.map((m) => m.qty));
 
   return (
     <section className="dash-section" aria-labelledby="top-title">
-      <h2 id="top-title">Menu terlaris</h2>
-      <div className="segmented" role="group" aria-label="Urutkan menu">
-        <button type="button" className="btn" aria-pressed={sortBy === 'qty'} onClick={() => setSortBy('qty')}>
-          Paling banyak terjual
-        </button>
-        <button type="button" className="btn" aria-pressed={sortBy === 'profit'} onClick={() => setSortBy('profit')}>
-          Keuntungan terbesar
-        </button>
-      </div>
+      <h2 id="top-title">3 Menu Terlaris</h2>
       {rows.length === 0 ? (
-        <p>Belum ada penjualan pada periode ini.</p>
+        <p className="dash-muted">Belum ada penjualan pada rentang ini.</p>
       ) : (
         <ol className="top-list">
           {rows.map((m, i) => (
@@ -37,9 +25,7 @@ export function TopMenus({ menus }: { menus: TopMenu[] }) {
                   <span className="top-bar" style={{ width: `${(m.qty / maxQty) * 100}%` }} />
                   <span className="top-qty">{m.qty} porsi</span>
                 </div>
-                <span className="top-money">
-                  Uang masuk {formatRupiah(m.revenue)} · Perkiraan keuntungan {formatRupiah(m.profit)}
-                </span>
+                <span className="top-money">Uang masuk {formatRupiah(m.revenue)}</span>
               </div>
             </li>
           ))}

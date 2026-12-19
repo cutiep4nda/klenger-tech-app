@@ -84,6 +84,10 @@ describe('GET /api/dashboard/summary', () => {
       margin_percent: 43.4,
       not_picked_up: { count: 1, value: 18000 },
       cancelled_other: { count: 1 },
+      items_sold: 8, // A 3 + B 1 + D 1 + E 3
+      capital: 0,
+      capital_days: 0,
+      net_profit: 79000,
     });
   });
 
@@ -111,10 +115,10 @@ describe('GET /api/dashboard/daily', () => {
     const res = await get('/api/dashboard/daily?from=2026-12-14&to=2026-12-17');
     expect(res.body).toEqual({
       days: [
-        { date: '2026-12-14', revenue: 0, transactions: 0, profit: 0 },
-        { date: '2026-12-15', revenue: 49000, transactions: 2, profit: 21300 },
-        { date: '2026-12-16', revenue: 0, transactions: 0, profit: 0 },
-        { date: '2026-12-17', revenue: 30000, transactions: 2, profit: 13000 },
+        { date: '2026-12-14', revenue: 0, transactions: 0, profit: 0, capital: null, net_profit: 0 },
+        { date: '2026-12-15', revenue: 49000, transactions: 2, profit: 21300, capital: null, net_profit: 49000 },
+        { date: '2026-12-16', revenue: 0, transactions: 0, profit: 0, capital: null, net_profit: 0 },
+        { date: '2026-12-17', revenue: 30000, transactions: 2, profit: 13000, capital: null, net_profit: 30000 },
       ],
     });
   });
@@ -194,5 +198,52 @@ describe('pembulatan (SCHEMA.md 5)', () => {
     expect(marginPercent(520000, 1250000)).toBe(41.6);
     expect(marginPercent(1, 3)).toBe(33.3);
     expect(marginPercent(0, 0)).toBe(0);
+  });
+});
+
+describe('PUT /api/dashboard/capital/:date — modal harian', () => {
+  const put = (date: string, body: unknown) => request(app).put(`/api/dashboard/capital/${date}`).set('Cookie', cookie).send(body as object);
+
+  it('mengisi dan mengubah modal; keuntungan = uang masuk − modal', async () => {
+    expect((await put('2026-12-15', { amount: 30000 })).body).toEqual({ date: '2026-12-15', amount: 30000 });
+    expect((await put('2026-12-15', { amount: 25000 })).status).toBe(200); // diubah, bukan ditambah
+    expect((await put('2026-12-16', { amount: 0 })).status).toBe(200); // Rp0 berbeda dari belum diisi
+
+    const s = (await get('/api/dashboard/summary?from=2026-12-15&to=2026-12-17')).body;
+    expect(s).toMatchObject({ revenue: 79000, capital: 25000, capital_days: 2, net_profit: 54000 });
+
+    const d = (await get('/api/dashboard/daily?from=2026-12-15&to=2026-12-17')).body.days;
+    expect(d.map((x: any) => [x.date, x.capital, x.net_profit])).toEqual([
+      ['2026-12-15', 25000, 24000],
+      ['2026-12-16', 0, 0],
+      ['2026-12-17', null, 30000],
+    ]);
+  });
+
+  it('keuntungan boleh negatif bila modal lebih besar', async () => {
+    await put('2026-12-17', { amount: 100000 });
+    const s = (await get('/api/dashboard/summary?from=2026-12-17&to=2026-12-17')).body;
+    expect(s.net_profit).toBe(30000 - 100000);
+  });
+
+  it('menolak tanggal masa depan, tanggal tidak ada, dan jumlah tidak valid', async () => {
+    for (const [date, body] of [
+      ['2026-12-18', { amount: 1000 }], // besok (jam uji 17 Des)
+      ['2026-02-30', { amount: 1000 }],
+      ['2026-12-15', { amount: -1 }],
+      ['2026-12-15', { amount: 1.5 }],
+      ['2026-12-15', { amount: '1000' }],
+      ['2026-12-15', { amount: 1_000_000_001 }],
+      ['2026-12-15', {}],
+    ] as const) {
+      const res = await put(date, body);
+      expect(res.status, `${date} ${JSON.stringify(body)}`).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    }
+  });
+
+  it('wajib login', async () => {
+    const res = await request(app).put('/api/dashboard/capital/2026-12-15').send({ amount: 1000 });
+    expect(res.status).toBe(401);
   });
 });

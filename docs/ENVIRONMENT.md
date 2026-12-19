@@ -10,7 +10,7 @@ Ditujukan untuk tim pengembang, bukan untuk pemilik lapak. Diperbarui setiap fas
 | Node.js | v24.18.0 (npm 11.16.0) |
 | SQLite (bawaan `better-sqlite3` 13.2.0) | 3.54.1 |
 | Paket utama | `express` 5.3, `knex` 3.3, `better-sqlite3` 13.2, `bcryptjs` 3.0 |
-| Alat pengembangan | `typescript` 5.9 (sengaja bukan 7.x, lihat bagian 4), `tsx` 4.23 |
+| Alat pengembangan | `typescript` 5.9 (sengaja bukan 7.x, lihat bagian 5), `tsx` 4.23 |
 
 Hasil `npm run spike`:
 
@@ -47,11 +47,12 @@ npm test                   # uji otomatis
 npm run dev                # server API mode pengembangan (muat ulang otomatis), port 3000
 npm run dev:web            # tampilan mode pengembangan (Vite), buka http://<IP-laptop>:5173
 npm run build && npm start # build tampilan + server, lalu buka http://<IP-laptop>:3000
+npm run restore -- <berkas> # pulihkan database dari berkas backup (server harus mati; lihat bagian 3)
 ```
 
 Server menjalankan migrasi sendiri setiap kali dinyalakan, jadi `npm run migrate` hanya perlu bila ingin menyiapkan database tanpa menyalakan server. Akun tetap harus dibuat dengan `npm run create-user` sebelum bisa login. Bila muncul "port 3000 sudah dipakai", hentikan server lama dulu (Ctrl+C di terminalnya).
 
-Konfigurasi: salin `server/.env.example` menjadi `server/.env`. Saat ini `PORT` (bawaan 3000), `DB_FILE` (bawaan `data/kasir.sqlite`, relatif terhadap `server/`), `APP_NAME` (nama lapak di layar login, bawaan "Kasir Lapak"), dan `SUPPORT_CONTACT` (kontak tim di layar login; kosong = disembunyikan).
+Konfigurasi: salin `server/.env.example` menjadi `server/.env`. Saat ini `PORT` (bawaan 3000), `DB_FILE` (bawaan `data/kasir.sqlite`, relatif terhadap `server/`), `BACKUP_DIR` (bawaan `backups`, relatif terhadap `server/`; tempat berkas backup sementara dan database lama yang disingkirkan saat restore), `APP_NAME` (nama lapak di layar login, bawaan "Kasir Lapak"), dan `SUPPORT_CONTACT` (kontak tim di layar login; kosong = disembunyikan).
 
 ### Catatan npm 11: skrip instalasi diblokir
 
@@ -61,7 +62,22 @@ npm 11 tidak menjalankan skrip instalasi paket kecuali paket itu disetujui. Pers
 npm approve-scripts better-sqlite3 esbuild
 ```
 
-## 3. Membuka dari HP (langkah uji untuk tim)
+## 3. Memulihkan data dari backup
+
+Backup dibuat dari tombol **SIMPAN CADANGAN DATA** di dashboard (atau pita pengingat). Berkas `kasir-backup-YYYYMMDD-HHmm.sqlite` tersimpan di folder unduhan perangkat yang menekan tombol. Tabel sesi di dalamnya sudah dikosongkan, jadi berkas aman dikirim ke WhatsApp/Google Drive.
+
+Pemulihan hanya lewat terminal (API.md 7):
+
+1. **Matikan server** (Ctrl+C di terminalnya). Skrip menolak berjalan bila server masih menyala.
+2. Salin berkas backup ke tablet/laptop server bila belum ada di sana.
+3. Dari folder akar repo: `npm run restore -- ~/Download/kasir-backup-20261217-2015.sqlite`
+4. Skrip memeriksa berkas (harus database kasir yang utuh), menampilkan jumlah pesanan dan tanggal terakhir di dalamnya, lalu meminta Anda mengetik `YA`. Jawaban lain membatalkan tanpa mengubah apa pun.
+5. Database lama beserta berkas `-wal`/`-shm`-nya **tidak dihapus**, tetapi dipindah ke `BACKUP_DIR/sebelum-restore-<tanggal-jam>/`. Bila ternyata salah berkas, matikan server dan pulihkan lagi dari berkas `kasir.sqlite` di folder itu.
+6. Nyalakan server lagi (`npm start`). Semua perangkat perlu login ulang; ini disengaja.
+
+Bila backup berasal dari versi aplikasi yang lebih lama, strukturnya diperbarui otomatis saat restore.
+
+## 4. Membuka dari HP (langkah uji untuk tim)
 
 1. Laptop dan HP tersambung ke Wi-Fi yang sama.
 2. Cari IP laptop: `ip -4 addr` (Linux), cari alamat `192.168.x.x` pada kartu Wi-Fi/Ethernet. Di laptop pengembangan saat ini: `192.168.1.87`.
@@ -77,7 +93,7 @@ npm approve-scripts better-sqlite3 esbuild
    Sesuaikan `192.168.1.0/24` dengan jaringan Wi-Fi Anda. Windows: izinkan Node.js untuk "Private networks" saat muncul dialog Windows Defender Firewall.
 6. Bila tetap gagal, periksa apakah router mengaktifkan "AP isolation" / "client isolation" (perangkat satu Wi-Fi tidak boleh saling akses). Matikan, atau pakai hotspot HP.
 
-## 4. Catatan untuk Fase T (pindah ke tablet Android)
+## 5. Catatan untuk Fase T (pindah ke tablet Android)
 
 Dikumpulkan selama Fase 0; diuji saat tablet tersedia.
 
