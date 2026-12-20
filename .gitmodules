@@ -1,0 +1,6 @@
+[submodule "ayam-klenger-ai-service"]
+	path = ayam-klenger-ai-service
+	url = https://github.com/reyhshuffle/ayam-klenger-ai-service.git
+[submodule "ayamklenger"]
+	path = ayamklenger
+	url = https://github.com/suryaniprayudia05-coder/ayamklenger.git
