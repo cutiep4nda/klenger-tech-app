@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.env
+**/*.sqlite*
+server/data
+server/backups
+ayam-klenger-ai-service
+.git

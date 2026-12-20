@@ -18,10 +18,12 @@ export interface AppOptions {
   backupDir?: string;
   appName?: string;
   supportContact?: string;
+  trustProxy?: number;
 }
 
-export function createApp({ db, webDist, backupDir = tmpdir(), appName = 'Ayam Klenger', supportContact = '' }: AppOptions) {
+export function createApp({ db, webDist, backupDir = tmpdir(), appName = 'Ayam Klenger', supportContact = '', trustProxy = 0 }: AppOptions) {
   const app = express();
+  if (trustProxy > 0) app.set('trust proxy', trustProxy);
   app.use(express.json({ limit: '100kb' }));
 
   // Tanpa login (API.md bagian 1).

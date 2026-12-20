@@ -25,4 +25,7 @@ export const config = {
   // AI Service (FastAPI) untuk prediksi omzet 7 hari (API.md 6). URL kosong = fitur prediksi tidak tersedia.
   aiServiceUrl: (process.env.AI_SERVICE_URL?.trim() || '').replace(/\/+$/, ''),
   aiServiceApiKey: process.env.AI_SERVICE_API_KEY?.trim() || '',
+  // Jumlah reverse proxy di depan server (mis. Cloudflare Tunnel + nginx = 2) agar `req.ip` = IP asli
+  // pengunjung untuk pembatas login. 0 (bawaan) = diakses langsung di jaringan lokal.
+  trustProxy: Number.parseInt(process.env.TRUST_PROXY ?? '', 10) || 0,
 };

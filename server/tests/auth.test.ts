@@ -120,6 +120,15 @@ describe('POST /api/auth/login', () => {
     expect((await login(app)).status).toBe(200);
   });
 
+  it('di balik proxy (trustProxy): pembatas memakai IP asli dari X-Forwarded-For, bukan IP proxy', async () => {
+    const app = createApp({ db, trustProxy: 2 });
+    const from = (ip: string, password = 'salahsalah') =>
+      request(app).post('/api/auth/login').set('X-Forwarded-For', `${ip}, 172.18.0.1`).send({ username: 'sari', password });
+    for (let i = 0; i < 5; i++) expect((await from('203.0.113.9')).status).toBe(401);
+    expect((await from('203.0.113.9', 'rahasia123')).status).toBe(429);
+    expect((await from('198.51.100.7', 'rahasia123')).status).toBe(200);
+  });
+
   it('login berhasil menghapus hitungan gagal sebelumnya', async () => {
     const app = createApp({ db });
     for (let i = 0; i < 4; i++) await login(app, 'sari', 'salahsalah');

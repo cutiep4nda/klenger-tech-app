@@ -1,0 +1,50 @@
+# Deploy Ayam Klenger di homeserver: salin ke ~/server/ayam-klenger/docker-compose.yml.
+# Struktur folder di server:
+#   ~/server/ayam-klenger/
+#     docker-compose.yml  (berkas ini)
+#     .env                (AI_TOKEN, APP_NAME, SUPPORT_CONTACT; jangan di-commit)
+#     app/                (salinan repo klenger-tech-app)
+#     ai-service/         (salinan repo ayam-klenger-ai-service)
+#     data/               (kasir.sqlite + backups/, dipertahankan antar deploy)
+# nginx (~/server/nginx) meneruskan mhaidar.tech ke ayam-klenger-app:3000 lewat network "homeserver".
+# AI Service hanya ada di network internal proyek ini, tidak bisa diakses dari luar.
+
+services:
+  ayam-klenger-app:
+    build: ./app
+    container_name: ayam-klenger-app
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-Ayam Klenger}
+      SUPPORT_CONTACT: ${SUPPORT_CONTACT:-}
+      AI_SERVICE_URL: http://ayam-klenger-ai:8000
+      AI_SERVICE_API_KEY: ${AI_TOKEN:?isi AI_TOKEN di .env}
+      # Cloudflare Tunnel + nginx di depan aplikasi: IP asli pengunjung untuk pembatas login.
+      TRUST_PROXY: "2"
+    volumes:
+      - ./data:/data
+    expose:
+      - "3000"
+    depends_on:
+      - ayam-klenger-ai
+    networks:
+      - homeserver
+      - internal
+
+  ayam-klenger-ai:
+    build:
+      context: ./ai-service
+      dockerfile: ../app/deploy/ai-service.Dockerfile
+    container_name: ayam-klenger-ai
+    restart: unless-stopped
+    environment:
+      API_TOKEN: ${AI_TOKEN:?isi AI_TOKEN di .env}
+    expose:
+      - "8000"
+    networks:
+      - internal
+
+networks:
+  homeserver:
+    external: true
+  internal:
