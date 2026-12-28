@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { Order, OrdersResponse } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { EmptyPlate } from '../components/Art';
 import { Icon } from '../components/Icon';
 import { NoticeBanner, type Notice } from '../components/NoticeBanner';
 import { formatDateLong, formatRupiah, formatTime } from '../lib/format';
@@ -82,7 +83,7 @@ export function HistoryPage() {
       </Link>
       <header className="page-head">
         <div>
-          <h1>Riwayat Hari Ini</h1>
+          <h1>Riwayat hari ini</h1>
           <p className="page-subtitle">{formatDateLong(todayWib())}</p>
         </div>
       </header>
@@ -119,6 +120,7 @@ export function HistoryPage() {
       {orders === null && !loadError && <p>Memuat…</p>}
       {orders?.length === 0 && (
         <div className="empty-state">
+          <EmptyPlate />
           <p>Belum ada pesanan selesai atau dibatalkan hari ini.</p>
         </div>
       )}
@@ -134,13 +136,13 @@ export function HistoryPage() {
               <OrderItems items={o.items} />
               {o.status === 'done' ? (
                 <p className="history-status history-status-done">
-                  <Icon name="check" size={18} />
+                  <Icon name="check" />
                   Dibayar {PAYMENT_LABEL[o.payment_method!]}
                 </p>
               ) : (
                 <p className="history-status history-status-cancelled">
-                  <Icon name="alert" size={18} />
-                  Dibatalkan — {CANCEL_REASON_LABEL[o.cancel_reason!]}
+                  <Icon name="alert" />
+                  Dibatalkan: {CANCEL_REASON_LABEL[o.cancel_reason!]}
                   {o.cancel_note ? ` (${o.cancel_note})` : ''}
                 </p>
               )}

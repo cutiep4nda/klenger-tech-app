@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { LoginResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
-import { Icon } from '../components/Icon';
+import { Awning, Logo } from '../components/Art';
 import { useAppInfo } from '../lib/appInfo';
 
 // UI-LOGIN.md. Teks pesan persis dari bagian 4.
@@ -70,13 +70,12 @@ export function LoginPage() {
 
   return (
     <main className="login-page">
+      <Awning />
       <div className="login-card">
         <header className="login-header">
-          <span className="login-mark" aria-hidden="true">
-            {appName.trim().charAt(0).toUpperCase()}
-          </span>
+          <Logo size={72} />
           <h1 className="login-title">{appName}</h1>
-          <p className="login-subtitle">Kasir &amp; Penjualan</p>
+          <p className="login-subtitle">Kasir dan penjualan</p>
         </header>
 
         {expired && (
@@ -157,14 +156,7 @@ export function LoginPage() {
           )}
 
           <button ref={submitRef} type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-            {submitting ? (
-              'Memeriksa…'
-            ) : (
-              <>
-                <Icon name="check" />
-                Masuk
-              </>
-            )}
+            {submitting ? 'Memeriksa…' : 'Masuk'}
           </button>
         </form>
       </div>

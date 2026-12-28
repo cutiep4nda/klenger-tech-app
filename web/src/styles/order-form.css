@@ -16,81 +16,119 @@
   margin-top: var(--space-6);
 }
 
+/* Menempel di atas saat menggulir. Jarak gulir judul = tinggi bilah ini (+ bilah navigasi pada tablet). */
+.menu-jump {
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 8;
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding-block: var(--space-2);
+  background: var(--bg-page);
+}
+
+.menu-jump .btn {
+  flex: 1 1 auto;
+}
+
 .menu-category {
   margin: 0 0 var(--space-3);
-  color: var(--text-muted);
-  font-size: var(--font-body);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  scroll-margin-top: calc(var(--nav-height) + var(--touch) + var(--space-5));
+  color: var(--primary);
+  font-family: var(--font-brand);
+  font-size: var(--font-title);
+  font-weight: 400;
 }
 
 .menu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 100%), 1fr));
   gap: var(--space-3);
 }
 
 .menu-card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 5.5rem;
-  padding: var(--space-4);
+  min-width: 0;
+  overflow: hidden;
   border: 1.5px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  color: var(--text);
+}
+
+/* Terpilih: garis tegas + jumlah di antara tombol kurang dan tambah (bukan hanya warna). */
+.menu-card-selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1.5px var(--primary);
+}
+
+.menu-card-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: inherit;
   font: inherit;
   text-align: left;
-  box-shadow: var(--shadow-sm);
   cursor: pointer;
   touch-action: manipulation; /* tanpa jeda ketuk-ganda: ketukan cepat langsung terhitung */
-  transition:
-    border-color var(--ease),
-    background-color var(--ease),
-    transform var(--ease);
 }
 
-.menu-card:hover {
-  border-color: var(--line-strong);
+.menu-card-main:focus-visible {
+  outline-offset: -3px;
 }
 
-.menu-card:active {
-  transform: scale(0.98);
+.menu-card-main > span {
+  padding-inline: var(--space-3);
 }
 
-/* Terpilih: garis biru tebal + latar lembut + lencana jumlah (bukan hanya warna). */
-.menu-card-selected,
-.menu-card-selected:hover {
-  border: 2px solid var(--primary);
-  background: var(--primary-soft);
+/* Warna panel membedakan Hemat dan Jumbo sekilas; namanya tetap tertulis. */
+.menu-art {
+  display: block;
+  width: 100%;
+  height: 5.5rem;
+  padding-top: var(--space-2);
+  margin-bottom: var(--space-2);
+  background: var(--art-panel-other);
+}
+
+.menu-section-hemat .menu-art {
+  background: var(--art-panel-hemat);
+}
+
+.menu-section-jumbo .menu-art {
+  background: var(--art-panel-jumbo);
 }
 
 .menu-card-name {
-  padding-right: 2.75rem; /* ruang untuk lencana */
+  font-size: var(--font-strong);
   font-weight: var(--weight-bold);
-  line-height: 1.3;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .menu-card-price {
+  margin-top: auto;
+  padding-top: var(--space-1);
   color: var(--primary);
   font-size: var(--font-strong);
   font-weight: var(--weight-bold);
 }
 
-.menu-card-badge {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  min-width: 2.25rem;
-  padding: 0.125rem var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: var(--weight-bold);
-  text-align: center;
+/* Tinggi sama sebelum dan sesudah dipilih, jadi kartu tidak bergeser saat diketuk cepat. */
+.menu-card-add,
+.menu-card-qty {
+  margin: 0 var(--space-2) var(--space-2);
+}
+
+.menu-card-qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 /* ---------- Keranjang ---------- */
@@ -141,7 +179,7 @@
 }
 
 .cart-line {
-  padding: var(--space-3) 0;
+  padding: var(--space-1) 0 var(--space-3);
   border-bottom: 1px solid var(--line);
 }
 
@@ -150,8 +188,20 @@
 }
 
 .cart-line-name {
-  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: var(--weight-bold);
+}
+
+.cart-line-name > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cart-line-name .btn {
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .cart-line-controls {
@@ -169,7 +219,7 @@
 }
 
 .qty-value {
-  min-width: 2.5rem;
+  min-width: 1.5rem;
   font-size: var(--font-strong);
   font-weight: var(--weight-bold);
   text-align: center;
@@ -191,8 +241,8 @@
   justify-content: space-between;
   align-items: baseline;
   gap: var(--space-2);
-  margin: var(--space-4) 0;
-  padding: var(--space-4);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
   background: var(--bg-page);
   font-size: var(--font-strong);
@@ -200,8 +250,10 @@
 }
 
 .cart-total span {
+  color: var(--primary);
+  font-family: var(--font-brand);
+  font-weight: 400;
   font-size: var(--font-display); /* huruf paling besar di layar (UI-KASIR.md 4.3) */
-  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
@@ -209,8 +261,14 @@
   margin-bottom: var(--space-4);
 }
 
-.cart-cancel {
-  margin-top: var(--space-3);
+.cart .field {
+  margin-bottom: 0;
+}
+
+/* Sebaris di tablet; di HP turun menjadi dua baris penuh. */
+.cart-actions .btn {
+  flex: 1 1 auto;
+  padding-inline: var(--space-2);
 }
 
 .cart-bar {
@@ -236,35 +294,22 @@
     display: none;
   }
 
+  /* Dua kolom di 360px; satu kolom bila huruf perangkat diperbesar sampai kartu < 9rem. */
   .menu-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    gap: var(--space-2);
   }
 
-  /* HP: satu baris per menu. Nama mendapat ruang dulu; bila tidak cukup (huruf diperbesar, layar 360px),
-     harga + lencana turun ke baris kedua di kanan, bukan mendesak nama atau keluar dari kartu. */
-  .menu-card {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-    min-height: var(--touch-lg);
+  .menu-jump {
+    top: 0; /* bilah navigasi ada di bawah */
   }
 
-  .menu-card-name {
-    flex: 1 1 9rem;
-    min-width: 0;
-    padding-right: 0;
-    overflow-wrap: anywhere;
+  .menu-category {
+    scroll-margin-top: calc(var(--touch) + var(--space-5));
   }
 
-  .menu-card-price {
-    flex: 0 0 auto;
-    margin-left: auto;
-    white-space: nowrap;
-  }
-
-  .menu-card-badge {
-    position: static;
+  .order-form .page-head {
+    margin-bottom: var(--space-1);
   }
 
   .cart {
@@ -282,7 +327,7 @@
     padding: var(--space-2) var(--space-4);
     border-top: 1px solid var(--line);
     background: var(--bg-surface);
-    box-shadow: 0 -4px 16px rgb(31 31 31 / 0.06);
+    box-shadow: 0 -4px 16px rgb(43 26 18 / 0.06);
   }
 
   /* Kiri: jumlah item dan total; kanan: aksi. */
@@ -322,7 +367,7 @@
   .cart {
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - var(--nav-height) - 2rem);
+    max-height: calc(100dvh - var(--nav-height) - 6.25rem); /* termasuk judul halaman sebelum digulir */
   }
 
   .cart-lines {

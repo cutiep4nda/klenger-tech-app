@@ -3,7 +3,9 @@ import { NavLink, Outlet, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useAppInfo } from '../lib/appInfo';
+import { Logo } from './Art';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Icon } from './Icon';
 
 /** Bilah navigasi tetap dengan 3 tujuan (README bagian 5; UI-KASIR.md bagian 2; UI-LOGIN.md bagian 5). */
 export function Layout() {
@@ -32,20 +34,26 @@ export function Layout() {
     <>
       <nav className="nav" aria-label="Navigasi utama">
         <div className="nav-inner">
-        <span className="nav-brand">{appName}</span>
+        <span className="nav-brand">
+          <Logo size={40} />
+          {appName}
+        </span>
         <ul>
           <li>
             <NavLink to="/kasir" className="nav-link">
+              <Icon name="receipt" />
               Kasir
             </NavLink>
           </li>
           <li>
             <NavLink to="/dashboard" className="nav-link">
+              <Icon name="trendUp" />
               Dashboard
             </NavLink>
           </li>
           <li>
             <button type="button" className="nav-link" onClick={() => setConfirming(true)}>
+              <Icon name="logout" />
               Keluar
             </button>
           </li>

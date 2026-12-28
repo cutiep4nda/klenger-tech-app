@@ -99,7 +99,7 @@ Hal lain yang harus didokumentasikan di `docs/ENVIRONMENT.md` (singkat, bahasa a
 
 ## 5. Pedoman Desain (berlaku untuk SEMUA halaman)
 
-Pengguna berusia 40–50 tahun, bukan penutur teknologi, bekerja sambil memasak (tangan sering basah/kotor, waktu terbatas). Gaya: **jelas, tegas, tenang. Bukan gaya anak muda.**
+Pengguna berusia 40–50 tahun, bukan penutur teknologi, bekerja sambil memasak (tangan sering basah/kotor, waktu terbatas). Gaya: **jelas, hangat, berciri warung ayam** (PRD Fase 1, 2026-12-28).
 
 **Prinsip:**
 
@@ -120,20 +120,22 @@ Pengguna berusia 40–50 tahun, bukan penutur teknologi, bekerja sambil memasak 
 | Kontras teks terhadap latar | ≥ 7:1 (setara WCAG AAA) untuk teks biasa |
 | Ikon | selalu disertai teks; ikon saja tidak boleh jadi satu-satunya penanda |
 
-**Warna** (netral, hangat, tidak mencolok). **Palet ini final.** Tentukan sebagai variabel CSS di satu tempat, dan jangan memakai warna di luar tabel ini. Setiap pasangan warna teks dan latar sudah diukur memenuhi ≥ 7:1:
+**Warna** (kuning kunyit dan merah sambal; PRD Fase 1). Tentukan sebagai variabel CSS di satu tempat, dan jangan memakai warna di luar tabel ini. Setiap pasangan warna teks dan latar sudah diukur memenuhi ≥ 7:1:
 
 | Peran | Warna teks / isi | Latar yang boleh dipakai | Kontras terendah |
 |---|---|---|---|
-| Latar halaman | — | `#FFFFFF` atau `#F7F5F0` | — |
-| Teks biasa | `#1F1F1F` | putih, `#F7F5F0`, dan semua latar pucat di tabel ini | 15,1:1 |
-| Tombol utama | teks putih | biru tua `#1D4E89` | 8,4:1 |
-| Sedang dimasak, lama menunggu, kartu "Tidak diambil" | oranye tua `#7C2D12` | `#FEF3C7`, putih, `#F7F5F0` | 8,4:1 |
-| Siap diambil | hijau tua `#14532D` | `#DCFCE7`, putih, `#F7F5F0` | 8,3:1 |
-| Selesai | abu tua `#374151` | putih, `#F7F5F0` | 9,5:1 |
-| Dibatalkan / bahaya (tombol "Ya, batalkan", kotak kesalahan) | merah tua `#991B1B`; tombol merah memakai teks putih | putih, `#F7F5F0`, `#FEF2F2` (kotak kesalahan) | 7,6:1 |
-| Kuning pucat (kotak catatan, pita pengingat backup) | teks `#1F1F1F` | `#FEF3C7` | > 7:1 |
+| Latar halaman | — | `#FFFFFF` atau `#FFF9F0` | — |
+| Teks biasa | `#2B1A12` | putih, `#FFF9F0`, dan semua latar pucat di tabel ini | > 10:1 |
+| Teks sekunder | `#5C4A40` | putih, `#FFF9F0`, `#F4EADC` | 7,0:1 |
+| Tombol utama | teks `#2B1A12`, tepi gelap | kuning kunyit `#FFC02E` | 10,2:1 |
+| Bilah atas/navigasi, harga, tautan | merah sambal `#5A1A12` (atau putih di atasnya) | putih, `#FFF9F0`, `#FBEBDD` | 11,3:1 |
+| Sedang dimasak, lama menunggu | `#7C2D12` | `#FDE8DC`, putih, `#FFF9F0` | 7,9:1 |
+| Siap diambil | hijau tua `#14532D` | `#DCFCE7`, putih, `#FFF9F0` | 8,3:1 |
+| Selesai | abu tua `#374151` | putih, `#FFF9F0` | 9,8:1 |
+| Dibatalkan / bahaya | merah tua `#991B1B`; tombol merah memakai teks putih | putih, `#FFF9F0`, `#FEF2F2` | 7,6:1 |
+| Kuning pucat (catatan, pengingat cadangan) | teks `#2B1A12` | `#FFF0C2` | 14,7:1 |
 
-Catatan: warna status pucat (`#FEF3C7`, `#DCFCE7`, `#FEF2F2`) hanya untuk latar. Jangan dipakai sebagai warna teks. Bila butuh warna baru, ukur kontrasnya dulu dan tambahkan ke tabel ini.
+Catatan: warna status pucat (`#FDE8DC`, `#DCFCE7`, `#FEF2F2`, `#FFF0C2`) hanya untuk latar. Jangan dipakai sebagai warna teks. Bila butuh warna baru, ukur kontrasnya dulu dan tambahkan ke tabel ini.
 
 Status **tidak boleh hanya dibedakan lewat warna**. Selalu tampilkan tulisan status dan, bila perlu, ikon sederhana.
 
@@ -143,7 +145,7 @@ Status **tidak boleh hanya dibedakan lewat warna**. Selalu tampilkan tulisan sta
 - Smartphone (lebar 360px ke atas) harus dapat dipakai penuh. Tidak ada scroll horizontal.
 - Navigasi utama: bilah tetap di atas atau bawah dengan 3 tujuan saja: **Kasir**, **Dashboard**, **Keluar**. Tulisan besar, bukan hanya ikon.
 - Dukung zoom browser hingga 200% tanpa elemen yang rusak atau terpotong.
-- Gunakan font sistem (sans-serif) agar tidak perlu mengunduh font.
+- Teks memakai font sistem. Font Lilita One (disimpan di aplikasi, tanpa CDN) hanya untuk nama lapak, judul halaman, nomor antrean, dan total.
 
 **Aksesibilitas dasar:** HTML semantik, label pada semua input, fokus keyboard terlihat, atribut `lang="id"`.
 

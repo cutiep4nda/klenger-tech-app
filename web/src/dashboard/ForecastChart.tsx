@@ -56,7 +56,7 @@ export function ForecastChart() {
       aria-labelledby="forecast-title"
       aria-busy={state.kind === "loading"}
     >
-      <h2 id="forecast-title">Prediksi Pemasukan 7 Hari ke Depan</h2>
+      <h2 id="forecast-title">Prediksi pemasukan 7 hari ke depan</h2>
       <p className="section-subtitle">
         Estimasi uang masuk dari penjualan berdasarkan pola transaksi historis.
         Belum dikurangi modal, jadi bukan prediksi keuntungan.

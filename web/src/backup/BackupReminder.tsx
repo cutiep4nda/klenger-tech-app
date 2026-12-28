@@ -1,11 +1,12 @@
+import { Link } from 'react-router';
 import { SAVED_HINT, type Backup } from './useBackup';
 
 /**
  * Pita kuning di atas dashboard dan halaman kasir bila data belum dicadangkan > 7 hari (UI-DASHBOARD.md 4.4).
  * Bisa ditutup untuk sisa hari itu. Setelah unduhan dari pita ini berhasil, pita berganti petunjuk
- * menyimpan berkas ke tempat lain.
+ * menyimpan berkas ke tempat lain. `compact` (halaman kasir): satu baris yang mengarah ke dashboard.
  */
-export function BackupReminder({ backup }: { backup: Backup }) {
+export function BackupReminder({ backup, compact = false }: { backup: Backup; compact?: boolean }) {
   const { showReminder, status, busy, from, error, saved, download, dismiss, clearMessage } = backup;
 
   if (saved && from === 'reminder') {
@@ -19,6 +20,16 @@ export function BackupReminder({ backup }: { backup: Backup }) {
     );
   }
   if (!showReminder) return null;
+  if (compact) {
+    return (
+      <p className="backup-line">
+        <span>Belum dicadangkan</span>
+        <Link to="/dashboard" className="btn btn-link">
+          Cadangkan
+        </Link>
+      </p>
+    );
+  }
   return (
     <div className="notice notice-reminder" role="status">
       <span className="notice-text">

@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client';
 import type { CancelReason, Order, PaymentMethod } from '../api/types';
 import { BackupReminder } from '../backup/BackupReminder';
 import { useBackup } from '../backup/useBackup';
+import { EmptyPlate } from '../components/Art';
 import { Icon } from '../components/Icon';
 import { NoticeBanner, type Notice } from '../components/NoticeBanner';
 import { CancelDialog } from '../kasir/CancelDialog';
@@ -146,12 +147,14 @@ export function KasirPage() {
     <div className="page kasir-page">
       <div className="kasir-top">
         <Link to="/kasir/baru" className="btn btn-primary btn-huge">
-          <Icon name="plus" size={26} />
+          <Icon name="plus" />
           Pesanan baru
         </Link>
-        <Link to="/kasir/riwayat" className="btn">
+        <Link to="/kasir/riwayat" className="btn kasir-history">
           <Icon name="history" />
-          Riwayat hari ini
+          <span>
+            Riwayat<span className="kasir-history-day"> hari ini</span>
+          </span>
         </Link>
       </div>
 
@@ -161,14 +164,15 @@ export function KasirPage() {
         </p>
       )}
       <NoticeBanner notice={notice} onDismiss={dismissNotice} />
-      <BackupReminder backup={backup} />
+      <BackupReminder backup={backup} compact />
 
       {orders === null ? (
         <p className="center-message">Memuat antrean…</p>
       ) : orders.length === 0 ? (
         <div className="empty-state">
+          <EmptyPlate />
           <p>
-            Belum ada pesanan. Tekan <strong>Pesanan Baru</strong> untuk memulai.
+            Belum ada pesanan. Tekan <strong>Pesanan baru</strong> untuk memulai.
           </p>
         </div>
       ) : (
