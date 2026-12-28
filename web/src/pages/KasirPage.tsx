@@ -146,7 +146,7 @@ export function KasirPage() {
     <div className="page kasir-page">
       <div className="kasir-top">
         <Link to="/kasir/baru" className="btn btn-primary btn-huge">
-          <Icon name="plus" size={26} />
+          <Icon name="plus" />
           Pesanan baru
         </Link>
         <Link to="/kasir/riwayat" className="btn kasir-history">
@@ -170,7 +170,7 @@ export function KasirPage() {
       ) : orders.length === 0 ? (
         <div className="empty-state">
           <p>
-            Belum ada pesanan. Tekan <strong>Pesanan Baru</strong> untuk memulai.
+            Belum ada pesanan. Tekan <strong>Pesanan baru</strong> untuk memulai.
           </p>
         </div>
       ) : (

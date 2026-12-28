@@ -12,7 +12,7 @@ interface Props {
 /** Kotak "Selesai & Bayar" (UI-KASIR.md 3.4). Tidak ada pilihan bawaan; fokus awal di "Kembali". */
 export function PayDialog({ order, onPay, onClose }: Props) {
   return (
-    <Modal title={`Pesanan #${order.queue_number} — ${formatRupiah(order.total)}`} onClose={onClose}>
+    <Modal title={`Pesanan #${order.queue_number}, ${formatRupiah(order.total)}`} onClose={onClose}>
       <OrderItems items={order.items} />
       <p className="dialog-question">Pembayaran diterima dengan:</p>
       <div className="pay-options">

@@ -10,7 +10,7 @@ export function TopMenus({ menus }: { menus: TopMenu[] }) {
 
   return (
     <section className="dash-section" aria-labelledby="top-title">
-      <h2 id="top-title">3 Menu Terlaris</h2>
+      <h2 id="top-title">3 menu terlaris</h2>
       {rows.length === 0 ? (
         <p className="dash-muted">Belum ada penjualan pada rentang ini.</p>
       ) : (
@@ -22,7 +22,9 @@ export function TopMenus({ menus }: { menus: TopMenu[] }) {
                 <span className="order-item-tag">{TAG[m.category] ?? m.category}</span>
                 <span className="top-name">{m.name}</span>
                 <div className="top-bar-line">
-                  <span className="top-bar" style={{ width: `${(m.qty / maxQty) * 100}%` }} />
+                  <span className="top-bar-track">
+                    <span className="top-bar" style={{ width: `${(m.qty / maxQty) * 100}%` }} />
+                  </span>
                   <span className="top-qty">{m.qty} porsi</span>
                 </div>
                 <span className="top-money">Uang masuk {formatRupiah(m.revenue)}</span>

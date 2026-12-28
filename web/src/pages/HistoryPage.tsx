@@ -82,7 +82,7 @@ export function HistoryPage() {
       </Link>
       <header className="page-head">
         <div>
-          <h1>Riwayat Hari Ini</h1>
+          <h1>Riwayat hari ini</h1>
           <p className="page-subtitle">{formatDateLong(todayWib())}</p>
         </div>
       </header>
@@ -134,13 +134,13 @@ export function HistoryPage() {
               <OrderItems items={o.items} />
               {o.status === 'done' ? (
                 <p className="history-status history-status-done">
-                  <Icon name="check" size={18} />
+                  <Icon name="check" />
                   Dibayar {PAYMENT_LABEL[o.payment_method!]}
                 </p>
               ) : (
                 <p className="history-status history-status-cancelled">
-                  <Icon name="alert" size={18} />
-                  Dibatalkan — {CANCEL_REASON_LABEL[o.cancel_reason!]}
+                  <Icon name="alert" />
+                  Dibatalkan: {CANCEL_REASON_LABEL[o.cancel_reason!]}
                   {o.cancel_note ? ` (${o.cancel_note})` : ''}
                 </p>
               )}

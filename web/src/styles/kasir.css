@@ -156,7 +156,7 @@
   /* Pita merah sambal selebar layar: satu baris, turun baris hanya bila huruf diperbesar. */
   .kasir-top {
     margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-2) var(--space-4);
     background: var(--primary);
     gap: var(--space-2) var(--space-3);
   }
@@ -275,7 +275,6 @@
 .order-wait-late {
   background: var(--danger-bg);
   color: var(--danger);
-  box-shadow: inset 0 0 0 1.5px var(--danger);
 }
 
 .order-items {
@@ -297,15 +296,14 @@
   font-size: var(--font-strong);
 }
 
-.order-item-contents {
-  display: block;
-  color: var(--text-muted);
-  font-size: var(--font-small);
-  font-weight: 400;
-}
-
 .order-items li + li {
   margin-top: var(--space-2);
+}
+
+/* Label sebaris dengan nama: nama asli paket panjang, tombol utama harus tetap terlihat di HP. */
+.order-items .order-item-tag {
+  display: inline;
+  margin-right: var(--space-2);
 }
 
 /* Nama menu selalu utuh (tidak dipotong), juga saat huruf HP diperbesar. */
@@ -474,7 +472,6 @@
 .history-stat-value {
   font-size: var(--font-title);
   font-weight: var(--weight-bold);
-  letter-spacing: -0.01em;
   white-space: nowrap; /* angka Rupiah tidak boleh terpotong */
 }
 
@@ -493,7 +490,6 @@
   align-items: end;
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--line);
-  border-left: 6px solid var(--line-strong);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
@@ -505,14 +501,6 @@
 
 .history-row > .history-status {
   grid-column: 1;
-}
-
-.history-row-done {
-  border-left-color: var(--done);
-}
-
-.history-row-cancelled {
-  border-left-color: var(--danger);
 }
 
 .history-row-head {

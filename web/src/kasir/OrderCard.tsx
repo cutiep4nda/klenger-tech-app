@@ -28,11 +28,11 @@ export function OrderCard({ order, nowMs, busy, onReady, onPay, onBackToCooking,
         <span className="order-number">#{order.queue_number}</span>
         <span className="order-meta">
           <span className="order-time">
-            <Icon name="clock" size={18} />
+            <Icon name="clock" />
             {formatTime(order.created_at)}
           </span>
           <span className={`order-wait order-wait-${level}`}>
-            {level !== 'normal' && <Icon name="alert" size={18} />}
+            {level !== 'normal' && <Icon name="alert" />}
             {formatWaiting(minutes)}
           </span>
         </span>
@@ -42,7 +42,7 @@ export function OrderCard({ order, nowMs, busy, onReady, onPay, onBackToCooking,
 
       {order.note && (
         <p className="order-note">
-          <Icon name="note" size={20} />
+          <Icon name="note" />
           <span>
             <strong>Catatan:</strong> {order.note}
           </span>

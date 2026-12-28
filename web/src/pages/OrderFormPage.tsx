@@ -8,7 +8,6 @@ import { MenuArt } from '../components/MenuArt';
 import { addOne, cartTotal, itemCount, removeLine, removeOne, type CartLine } from '../lib/cart';
 import { clearDraft, draftKey, loadDraft, newRequestId, saveDraft } from '../lib/draft';
 import { formatRupiah } from '../lib/format';
-import { menuLabel } from '../lib/menu';
 import { categoryTag } from '../lib/orders';
 
 const NOTE_MAX = 200;
@@ -158,7 +157,7 @@ export function OrderFormPage() {
   }
   if (!ready || !categories) return <p className="center-message">Memuat menu…</p>;
 
-  const title = editId === null ? 'Pesanan Baru' : 'Ubah Pesanan';
+  const title = editId === null ? 'Pesanan baru' : 'Ubah pesanan';
   const saveLabel = editId === null ? 'Masukkan ke antrean' : 'Simpan perubahan';
 
   const summary = (
@@ -173,24 +172,28 @@ export function OrderFormPage() {
         <ul className="cart-lines">
           {cart.map((l) => {
             const m = info[l.menu_id];
-            const label = menuLabel(m?.category ?? '', m?.name ?? l.menu_id);
+            const tag = categoryTag(m?.category ?? '');
+            const name = m?.name ?? l.menu_id;
+            const spoken = tag ? `${tag} ${name}` : name;
             return (
               <li key={l.menu_id} className="cart-line">
                 <div className="cart-line-name">
-                  {label.tag && <span className="order-item-tag">{label.tag}</span>}
-                  <span>{label.name}</span>
+                  <span>
+                    {tag && <span className="order-item-tag">{tag}</span>}
+                    {name}
+                  </span>
                   <button type="button" className="btn btn-link" onClick={() => setCart((c) => removeLine(c, l.menu_id))}>
                     Hapus
                   </button>
                 </div>
                 <div className="cart-line-controls">
-                  <button type="button" className="btn qty-btn" aria-label={`Kurangi ${label.name}`} onClick={() => setCart((c) => removeOne(c, l.menu_id))}>
+                  <button type="button" className="btn qty-btn" aria-label={`Kurangi ${spoken}`} onClick={() => setCart((c) => removeOne(c, l.menu_id))}>
                     −
                   </button>
                   <span className="qty-value" aria-label="Jumlah">
                     {l.qty}
                   </span>
-                  <button type="button" className="btn qty-btn" aria-label={`Tambah ${label.name}`} onClick={() => setCart((c) => addOne(c, l.menu_id))}>
+                  <button type="button" className="btn qty-btn" aria-label={`Tambah ${spoken}`} onClick={() => setCart((c) => addOne(c, l.menu_id))}>
                     +
                   </button>
                   <span className="cart-line-subtotal">{formatRupiah(l.qty * priceOf(l.menu_id))}</span>
@@ -217,7 +220,7 @@ export function OrderFormPage() {
       </div>
 
       <p className="cart-total">
-        TOTAL <span>{formatRupiah(total)}</span>
+        Total <span>{formatRupiah(total)}</span>
       </p>
 
       {saveError && (
@@ -268,30 +271,29 @@ export function OrderFormPage() {
               <div className="menu-grid">
                 {c.menus.map((m) => {
                   const qty = qtyOf(m.id);
-                  const label = menuLabel(c.name, m.name);
+                  const spoken = `${categoryTag(c.name) ?? ''} ${m.name}`.trim(); // Hemat dan Jumbo memakai nama yang sama
                   const add = () => setCart((cur) => addOne(cur, m.id));
                   return (
                     <div key={m.id} className={`menu-card ${qty ? 'menu-card-selected' : ''}`}>
                       <button type="button" className="menu-card-main" onClick={add}>
                         <MenuArt name={m.name} />
-                        <span className="menu-card-name">{label.name}</span>
-                        {label.contents && <span className="menu-card-contents">{label.contents}</span>}
+                        <span className="menu-card-name">{m.name}</span>
                         <span className="menu-card-price">{formatRupiah(m.price)}</span>
                       </button>
                       {qty === 0 ? (
-                        <button type="button" className="btn menu-card-add" aria-label={`Tambah ${label.name}`} onClick={add}>
+                        <button type="button" className="btn menu-card-add" aria-label={`Tambah ${spoken}`} onClick={add}>
                           <Icon name="plus" />
                           Tambah
                         </button>
                       ) : (
                         <div className="menu-card-qty">
-                          <button type="button" className="btn qty-btn" aria-label={`Kurangi ${label.name}`} onClick={() => setCart((cur) => removeOne(cur, m.id))}>
+                          <button type="button" className="btn qty-btn" aria-label={`Kurangi ${spoken}`} onClick={() => setCart((cur) => removeOne(cur, m.id))}>
                             <Icon name="minus" />
                           </button>
                           <span className="qty-value" aria-label={`${qty} di keranjang`}>
                             {qty}
                           </span>
-                          <button type="button" className="btn qty-btn" aria-label={`Tambah ${label.name}`} onClick={add}>
+                          <button type="button" className="btn qty-btn" aria-label={`Tambah ${spoken}`} onClick={add}>
                             <Icon name="plus" />
                           </button>
                         </div>

@@ -9,7 +9,7 @@ import {
 import { formatDayMonth, formatRupiahShort } from "../lib/format";
 
 const HEIGHT = 260;
-const PAD = { top: 16, right: 16, bottom: 34, left: 68 };
+const PAD = { top: 16, right: 16, bottom: 34, left: 80 };
 const TIP_HALF = 112; // setengah lebar tooltip (14rem), untuk menjaga tooltip tetap di dalam kotak
 
 /** Langkah sumbu yang "bulat": 1, 2, 5 × 10^n. */

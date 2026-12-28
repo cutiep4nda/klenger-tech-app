@@ -8,7 +8,7 @@ export function BackupBox({ backup }: { backup: Backup }) {
     <section className="backup-box" aria-labelledby="backup-title">
       <h2 id="backup-title">Cadangan data</h2>
       <p>{status ? lastBackupText(status) : 'Memuat…'}</p>
-      <button type="button" className="btn btn-primary" onClick={() => void download('box')} disabled={busy}>
+      <button type="button" className="btn" onClick={() => void download('box')} disabled={busy}>
         {busy && from === 'box' ? 'Menyimpan…' : 'Simpan cadangan data'}
       </button>
       {saved && from === 'box' && (

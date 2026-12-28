@@ -26,19 +26,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* Garis atas berwarna + nominal berwarna; label teks tetap membedakan tanpa warna. */
-.money-card {
-  border-top: 4px solid var(--line-strong);
-}
-
-.money-card-in {
-  border-top-color: var(--ready);
-}
-
-.money-card-out {
-  border-top-color: var(--danger);
-}
-
 .money-label {
   display: flex;
   gap: var(--space-2);
@@ -47,8 +34,6 @@
   color: var(--text-muted);
   font-size: var(--font-small);
   font-weight: var(--weight-medium);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 .money-value {
@@ -56,7 +41,6 @@
   font-size: var(--font-display);
   font-weight: var(--weight-bold);
   line-height: 1.15;
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -118,7 +102,6 @@
   align-items: flex-end;
   justify-content: space-between;
   margin-bottom: var(--space-6);
-  border-left: 4px solid var(--primary);
 }
 
 .profit-value {
@@ -127,15 +110,10 @@
   font-size: calc(var(--font-display) * 1.2);
   font-weight: var(--weight-bold);
   line-height: 1.1;
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
-/* Rugi: tanda minus di angka + warna merah + garis merah. */
-.profit-card-neg {
-  border-left-color: var(--danger);
-}
-
+/* Rugi: tanda minus di angka + warna merah. */
 .profit-card-neg .profit-value {
   color: var(--danger);
 }
@@ -159,20 +137,7 @@
 .chart-skeleton {
   height: 260px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--bg-sunken) 25%, var(--bg-page) 50%, var(--bg-sunken) 75%) 0 0 / 200% 100%;
-  animation: chart-shimmer 1.4s ease-in-out infinite;
-}
-
-@keyframes chart-shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chart-skeleton {
-    animation: none;
-  }
+  background: var(--bg-sunken);
 }
 
 .chart-message {
@@ -308,7 +273,7 @@
 
 .lc-axis {
   fill: var(--text-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .lc-area {
@@ -499,19 +464,24 @@
   margin: var(--space-1) 0;
 }
 
+/* Lebar batang dihitung dari jalurnya sendiri, jadi 24 dan 21 porsi benar-benar berbeda panjang. */
+.top-bar-track {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .top-bar {
   display: block;
-  flex: 0 1 auto;
-  max-width: calc(100% - 6rem);
-  height: 0.625rem;
+  height: 0.5rem;
   min-width: 4px;
   border-radius: var(--radius-pill);
   background: var(--primary);
 }
 
 .top-qty {
-  flex: 0 0 auto;
+  flex: 0 0 5.5rem; /* sama di tiap baris agar batang bisa dibandingkan */
   font-weight: var(--weight-bold);
+  text-align: right;
 }
 
 .top-money {
@@ -557,7 +527,6 @@
 
 .backup-box .backup-hint {
   padding: var(--space-3) var(--space-4);
-  border-left: 4px solid var(--ready);
   border-radius: var(--radius-sm);
   background: var(--ready-bg);
   color: var(--text);

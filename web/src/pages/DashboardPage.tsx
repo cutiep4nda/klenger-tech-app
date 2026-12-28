@@ -131,7 +131,7 @@ export function DashboardPage() {
       <div className="money-cards" aria-busy={!s}>
         <article className="money-card money-card-in">
           <h2 className="money-label">
-            <Icon name="trendUp" size={18} />
+            <Icon name="trendUp" />
             Pemasukan
           </h2>
           <p className="money-value">{s ? formatRupiah(s.revenue) : '—'}</p>
@@ -142,7 +142,7 @@ export function DashboardPage() {
 
         <article className="money-card money-card-out">
           <h2 className="money-label">
-            <Icon name="wallet" size={18} />
+            <Icon name="wallet" />
             Modal
           </h2>
           <p className={`money-value${capitalToday === null ? ' money-value-empty' : ''}`}>
@@ -198,8 +198,8 @@ export function DashboardPage() {
               onChange={(e) => setDraft({ ...draft, to: e.target.value })}
             />
           </div>
-          <button type="submit" className="btn btn-primary" disabled={reportLoading}>
-            <Icon name="calendar" size={18} />
+          <button type="submit" className="btn" disabled={reportLoading}>
+            <Icon name="calendar" />
             Filter
           </button>
           {rangeError && (
