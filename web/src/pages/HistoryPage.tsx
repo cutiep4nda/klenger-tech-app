@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { Order, OrdersResponse } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { EmptyPlate } from '../components/Art';
 import { Icon } from '../components/Icon';
 import { NoticeBanner, type Notice } from '../components/NoticeBanner';
 import { formatDateLong, formatRupiah, formatTime } from '../lib/format';
@@ -119,6 +120,7 @@ export function HistoryPage() {
       {orders === null && !loadError && <p>Memuat…</p>}
       {orders?.length === 0 && (
         <div className="empty-state">
+          <EmptyPlate />
           <p>Belum ada pesanan selesai atau dibatalkan hari ini.</p>
         </div>
       )}

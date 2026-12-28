@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useAppInfo } from '../lib/appInfo';
+import { Logo } from './Art';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Icon } from './Icon';
 
@@ -33,7 +34,10 @@ export function Layout() {
     <>
       <nav className="nav" aria-label="Navigasi utama">
         <div className="nav-inner">
-        <span className="nav-brand">{appName}</span>
+        <span className="nav-brand">
+          <Logo size={40} />
+          {appName}
+        </span>
         <ul>
           <li>
             <NavLink to="/kasir" className="nav-link">

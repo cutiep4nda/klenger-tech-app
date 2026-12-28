@@ -118,6 +118,70 @@
   color: var(--danger);
 }
 
+/* Mengisi ruang kosong kartu di tablet; di HP kartunya sudah pas, jadi gambar disembunyikan. */
+.cash-art {
+  display: block;
+  width: 8.5rem;
+  max-width: 100%;
+  margin: var(--space-4) 0 0 auto;
+}
+
+@media (max-width: 767.98px) {
+  .cash-art {
+    display: none;
+  }
+}
+
+.profit-note {
+  display: flex;
+  flex: 1 1 18rem;
+  gap: var(--space-3);
+  align-items: center;
+  max-width: 34rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--note-bg);
+}
+
+.profit-split {
+  flex: 1 1 18rem;
+  max-width: 34rem;
+}
+
+.profit-bar {
+  display: flex;
+  gap: 2px;
+  height: 1.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.profit-bar-capital {
+  background: var(--accent);
+}
+
+.profit-bar-gain,
+.profit-bar-loss {
+  flex: 1 1 0;
+}
+
+.profit-bar-gain {
+  background: var(--ready);
+}
+
+.profit-bar-loss {
+  background: var(--danger);
+}
+
+.profit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  justify-content: space-between;
+  margin: var(--space-2) 0 0;
+}
+
 /* ---------- Prediksi omzet 7 hari (dashboard/ForecastChart.tsx) ---------- */
 .forecast {
   margin-bottom: var(--space-6);
@@ -431,20 +495,34 @@
   border-bottom: 0;
 }
 
-.top-rank {
-  display: flex;
-  flex: 0 0 2.25rem;
-  align-items: center;
-  justify-content: center;
-  height: 2.25rem;
-  border-radius: var(--radius-pill);
-  background: var(--bg-sunken);
-  font-weight: var(--weight-bold);
+.top-art {
+  position: relative;
+  flex: 0 0 5.5rem;
+  align-self: flex-start;
 }
 
-.top-row:first-child .top-rank {
+.top-art .menu-art {
+  height: 3.5rem;
+  margin: 0;
+  padding: var(--space-1) var(--space-1) 0;
+  border-radius: var(--radius);
+}
+
+.top-rank {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  left: calc(-1 * var(--space-2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--bg-surface);
+  border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--on-primary);
+  font-size: var(--font-small);
+  font-weight: var(--weight-bold);
 }
 
 .top-body {

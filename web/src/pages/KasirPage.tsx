@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client';
 import type { CancelReason, Order, PaymentMethod } from '../api/types';
 import { BackupReminder } from '../backup/BackupReminder';
 import { useBackup } from '../backup/useBackup';
+import { EmptyPlate } from '../components/Art';
 import { Icon } from '../components/Icon';
 import { NoticeBanner, type Notice } from '../components/NoticeBanner';
 import { CancelDialog } from '../kasir/CancelDialog';
@@ -169,6 +170,7 @@ export function KasirPage() {
         <p className="center-message">Memuat antrean…</p>
       ) : orders.length === 0 ? (
         <div className="empty-state">
+          <EmptyPlate />
           <p>
             Belum ada pesanan. Tekan <strong>Pesanan baru</strong> untuk memulai.
           </p>

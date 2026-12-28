@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { LoginResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { Awning, Logo } from '../components/Art';
 import { useAppInfo } from '../lib/appInfo';
 
 // UI-LOGIN.md. Teks pesan persis dari bagian 4.
@@ -69,8 +70,10 @@ export function LoginPage() {
 
   return (
     <main className="login-page">
+      <Awning />
       <div className="login-card">
         <header className="login-header">
+          <Logo size={72} />
           <h1 className="login-title">{appName}</h1>
           <p className="login-subtitle">Kasir dan penjualan</p>
         </header>

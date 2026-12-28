@@ -4,6 +4,7 @@ import type { DailyEntry, DashboardSummary, TopMenu } from '../api/types';
 import { BackupBox } from '../backup/BackupBox';
 import { BackupReminder } from '../backup/BackupReminder';
 import { useBackup } from '../backup/useBackup';
+import { CashArt } from '../components/Art';
 import { Icon } from '../components/Icon';
 import { Modal } from '../components/Modal';
 import { CapitalForm } from '../dashboard/CapitalForm';
@@ -12,6 +13,7 @@ import { ProfitChart } from '../dashboard/ProfitChart';
 import { TopMenus } from '../dashboard/TopMenus';
 import { todayWib } from '../lib/clock';
 import { formatDateLong, formatDateRange, formatNumber, formatRupiah } from '../lib/format';
+import { profitSplit } from '../lib/profit';
 import { presetRange, validateCustomRange, type Range } from '../lib/period';
 
 const LOAD_ERROR = 'Data tidak bisa dimuat. Pastikan terhubung ke Wi-Fi yang sama dengan tablet kasir.';
@@ -109,6 +111,7 @@ export function DashboardPage() {
 
   const s = todaySum;
   const capitalToday = s && s.capital_days > 0 ? s.capital : null;
+  const split = s && profitSplit(s.revenue, capitalToday);
 
   return (
     <div className="page dashboard">
@@ -138,6 +141,7 @@ export function DashboardPage() {
           <p className="money-caption">
             {s ? `${formatNumber(s.items_sold)} menu terjual dari ${formatNumber(s.transactions)} pesanan` : 'Memuat…'}
           </p>
+          <CashArt />
         </article>
 
         <article className="money-card money-card-out">
@@ -157,6 +161,28 @@ export function DashboardPage() {
           <h2 className="money-label">Keuntungan hari ini</h2>
           <p className="profit-value">{s ? formatRupiah(s.net_profit) : '—'}</p>
         </div>
+        {s && capitalToday === null && (
+          <p className="profit-note">
+            <Icon name="alert" />
+            <span>
+              <strong>Modal belum diisi.</strong> Angka ini masih sama dengan pemasukan. Isi modal agar keuntungannya benar.
+            </span>
+          </p>
+        )}
+        {s && split && (
+          <div className="profit-split">
+            <div className="profit-bar" aria-hidden="true">
+              <span className="profit-bar-capital" style={{ width: `${split.coveredPercent}%` }} />
+              <span className={split.loss ? 'profit-bar-loss' : 'profit-bar-gain'} />
+            </div>
+            <p className="profit-legend">
+              <span>{split.loss ? `Modal kembali ${formatRupiah(s.revenue)}` : `Modal ${formatRupiah(capitalToday!)}`}</span>
+              <span className={split.loss ? 'num-neg' : 'num-pos'}>
+                {split.loss ? 'Belum kembali' : 'Untung'} {formatRupiah(split.rest)}
+              </span>
+            </p>
+          </div>
+        )}
       </article>
 
       {/* ---------- Prediksi omzet AI (di atas filter laporan) ---------- */}

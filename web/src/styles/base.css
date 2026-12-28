@@ -282,6 +282,13 @@ p {
   text-align: center;
 }
 
+.empty-plate {
+  display: block;
+  width: 10rem;
+  max-width: 100%;
+  margin: 0 auto var(--space-4);
+}
+
 .empty-state p {
   margin: 0;
 }
@@ -314,6 +321,9 @@ p {
 }
 
 .nav-brand {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
   flex: 0 1 auto;
   min-width: 0;
   max-width: 18rem;
@@ -660,6 +670,24 @@ textarea.field-input {
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   box-shadow: var(--shadow);
+}
+
+.logo {
+  flex: 0 0 auto;
+}
+
+/* Terpal menempel di atas kotak login dan sedikit lebih lebar, seperti atap warung tenda. */
+.awning {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: calc(100% + 1rem);
+  max-width: 32rem;
+  margin-bottom: -1.5rem;
+}
+
+.awning + .login-card {
+  padding-top: var(--space-7);
 }
 
 .login-header {

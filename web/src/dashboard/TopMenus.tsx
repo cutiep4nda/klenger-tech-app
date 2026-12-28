@@ -1,4 +1,5 @@
 import type { TopMenu } from '../api/types';
+import { MenuArt } from '../components/MenuArt';
 import { formatRupiah } from '../lib/format';
 
 const TAG: Record<string, string> = { 'Paket Hemat': 'Hemat', 'Paket Jumbo': 'Jumbo', 'Lauk & Tambahan': 'Tambahan' };
@@ -17,7 +18,10 @@ export function TopMenus({ menus }: { menus: TopMenu[] }) {
         <ol className="top-list">
           {rows.map((m, i) => (
             <li key={m.menu_id} className="top-row">
-              <span className="top-rank">{i + 1}</span>
+              <div className={`top-art menu-section-${(TAG[m.category] ?? 'other').toLowerCase()}`}>
+                <MenuArt name={m.name} />
+                <span className="top-rank">{i + 1}</span>
+              </div>
               <div className="top-body">
                 <span className="order-item-tag">{TAG[m.category] ?? m.category}</span>
                 <span className="top-name">{m.name}</span>
