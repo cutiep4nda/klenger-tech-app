@@ -369,7 +369,7 @@
   .cart {
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - var(--nav-height) - 2rem);
+    max-height: calc(100dvh - var(--nav-height) - 6.25rem); /* termasuk judul halaman sebelum digulir */
   }
 
   .cart-lines {
