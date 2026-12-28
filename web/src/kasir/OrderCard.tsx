@@ -51,7 +51,7 @@ export function OrderCard({ order, nowMs, busy, onReady, onPay, onBackToCooking,
 
       <p className="order-total">
         <span className="order-total-label">Total</span>
-        <span>{formatRupiah(order.total)}</span>
+        <span className="order-total-value">{formatRupiah(order.total)}</span>
       </p>
 
       <div className="order-actions">

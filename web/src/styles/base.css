@@ -1,5 +1,11 @@
 /* Dasar bersama semua halaman: tipografi, tombol, kolom isian, pesan, navigasi, dialog. Nilai dari tokens.css. */
 
+@font-face {
+  font-family: 'Lilita One';
+  src: url('../assets/fonts/lilita-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
 *,
 *::before,
 *::after {
@@ -24,10 +30,11 @@ body {
 
 h1 {
   margin: 0 0 var(--space-4);
+  color: var(--primary);
+  font-family: var(--font-brand);
   font-size: var(--font-title);
-  font-weight: var(--weight-bold);
+  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.01em;
 }
 
 h2 {
@@ -52,7 +59,7 @@ p {
 }
 
 /* ---------- Tombol ----------
- * .btn            sekunder: latar putih, garis tepi abu, teks biru
+ * .btn            sekunder: latar putih, garis tepi cokelat, teks merah sambal
  * .btn-primary    satu tindakan utama per layar/kartu
  * .btn-danger     tindakan merusak (setelah konfirmasi)
  * .btn-outline-danger  pemicu tindakan merusak ("Batalkan")
@@ -89,19 +96,20 @@ p {
 }
 
 .btn:active:not(:disabled) {
-  box-shadow: inset 0 2px 4px rgb(31 31 31 / 0.12);
+  box-shadow: inset 0 2px 4px rgb(43 26 18 / 0.12);
 }
 
 .btn-primary {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
+  border-color: var(--on-accent); /* tepi gelap: kuning saja kurang tegas di latar krem */
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-bold);
   box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover:not(:disabled) {
-  border-color: var(--primary-hover);
-  background: var(--primary-hover);
+  border-color: var(--on-accent);
+  background: var(--accent-hover);
 }
 
 .btn-danger {
@@ -296,8 +304,7 @@ p {
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-surface);
+  background: var(--primary);
 }
 
 .nav-inner {
@@ -315,10 +322,10 @@ p {
   min-width: 0;
   max-width: 18rem;
   padding-block: var(--space-2);
-  font-size: var(--font-strong);
-  font-weight: var(--weight-bold);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  color: var(--accent); /* 8,1:1 di merah sambal */
+  font-family: var(--font-brand);
+  font-size: var(--font-title);
+  line-height: 1.1;
   overflow-wrap: anywhere; /* nama lapak panjang turun baris, tidak terpotong */
 }
 
@@ -340,12 +347,13 @@ p {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   min-height: var(--touch);
   padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius);
   background: none;
-  color: var(--text);
+  color: var(--on-primary);
   font: inherit;
   font-size: var(--font-body);
   font-weight: var(--weight-medium);
@@ -356,25 +364,19 @@ p {
 }
 
 .nav-link:hover {
-  background: var(--bg-sunken);
+  background: rgb(255 255 255 / 0.12);
 }
 
-/* Tujuan aktif: tebal, latar lembut, dan garis penanda; bukan hanya warna. */
+/* Tujuan aktif: tebal dan latar terang; bukan hanya warna. Cincin fokus bawaan tidak terlihat di merah sambal. */
+.nav-link:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -3px;
+}
+
 .nav-link[aria-current='page'] {
-  background: var(--primary-soft);
+  background: var(--bg-page);
   color: var(--primary);
   font-weight: var(--weight-bold);
-}
-
-.nav-link[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  left: var(--space-4);
-  right: var(--space-4);
-  bottom: 6px;
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: currentColor;
 }
 
 @media (max-width: 767.98px) {
@@ -384,9 +386,7 @@ p {
     bottom: 0;
     left: 0;
     right: 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 0;
-    box-shadow: 0 -4px 16px rgb(31 31 31 / 0.06);
+    box-shadow: 0 -4px 16px rgb(43 26 18 / 0.06);
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -415,16 +415,13 @@ p {
   }
 
   .nav-link {
+    flex-direction: column;
+    gap: 0;
     width: 100%;
     padding: var(--space-1);
     font-size: var(--font-body); /* 18px: tiga tujuan muat berdampingan di 360px */
     line-height: 1.2;
     overflow-wrap: anywhere; /* jalan terakhir pada huruf sangat besar: turun baris, tidak keluar layar */
-  }
-
-  .nav-link[aria-current='page']::after {
-    top: 0;
-    bottom: auto;
   }
 
   .app-main {
@@ -449,7 +446,7 @@ p {
 }
 
 .dialog::backdrop {
-  background: rgb(31 31 31 / 0.55);
+  background: rgb(43 26 18 / 0.55);
 }
 
 .dialog > h2 {
@@ -520,8 +517,8 @@ textarea.field-input {
   resize: vertical;
 }
 
-/* Fokus: satu garis biru tebal tanpa celah (garis tepi biru + 1px bayangan menempel). Tidak menggeser
-   tata letak dan kontrasnya 8,4:1 terhadap putih. Dipakai juga oleh .input-affix:focus-within. */
+/* Fokus: satu garis tebal tanpa celah (garis tepi + 1px bayangan menempel). Tidak menggeser
+   tata letak dan kontrasnya 13,2:1 terhadap putih. Dipakai juga oleh .input-affix:focus-within. */
 .field-input:focus-visible {
   border-color: var(--primary);
   outline: 0;
@@ -639,7 +636,7 @@ textarea.field-input {
   background: rgb(255 255 255 / 0.6);
 }
 
-/* Terpilih: putih, tebal, garis biru: bukan hanya warna. */
+/* Terpilih: putih, tebal, garis tegas: bukan hanya warna. */
 .segmented .btn[aria-pressed='true'] {
   border-color: var(--primary);
   background: var(--bg-surface);
@@ -674,7 +671,7 @@ textarea.field-input {
   text-align: center;
 }
 
-/* Penanda sederhana di atas nama lapak: huruf awal di kotak biru (bukan logo rumit, UI-LOGIN 3). */
+/* Penanda sederhana di atas nama lapak: huruf awal di kotak merah sambal (bukan logo rumit, UI-LOGIN 3). */
 .login-mark {
   display: inline-flex;
   align-items: center;

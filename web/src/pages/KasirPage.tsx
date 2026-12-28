@@ -149,9 +149,11 @@ export function KasirPage() {
           <Icon name="plus" size={26} />
           Pesanan baru
         </Link>
-        <Link to="/kasir/riwayat" className="btn">
+        <Link to="/kasir/riwayat" className="btn kasir-history">
           <Icon name="history" />
-          Riwayat hari ini
+          <span>
+            Riwayat<span className="kasir-history-day"> hari ini</span>
+          </span>
         </Link>
       </div>
 
@@ -161,7 +163,7 @@ export function KasirPage() {
         </p>
       )}
       <NoticeBanner notice={notice} onDismiss={dismissNotice} />
-      <BackupReminder backup={backup} />
+      <BackupReminder backup={backup} compact />
 
       {orders === null ? (
         <p className="center-message">Memuat antrean…</p>

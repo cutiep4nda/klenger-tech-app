@@ -3,47 +3,59 @@
  * Jangan menulis warna heksa di file lain. Warna baru: ukur kontras dulu dan catat di docs/DECISIONS.md.
  */
 :root {
-  /* ---------- Palet final (README bagian 5) ---------- */
-  --bg-page: #f7f5f0;
+  /* ---------- Palet warung (PRD Fase 1; README bagian 5). Kontras diukur 2026-12-28 ---------- */
+  --bg-page: #fff9f0;
   --bg-surface: #ffffff;
-  --text: #1f1f1f; /* 15,1:1 */
-  --primary: #1d4e89; /* teks putih 8,4:1 */
+  --text: #2b1a12; /* cokelat tua: 10,2:1 di kuning kunyit, lebih tinggi di krem/putih */
+  --primary: #5a1a12; /* merah sambal: harga, tautan, bilah atas; putih di atasnya 13,2:1 */
   --on-primary: #ffffff;
+  --accent: #ffc02e; /* kuning kunyit: hanya isi tombol utama dan hiasan, tidak pernah warna teks di latar terang */
+  --on-accent: #2b1a12;
+  --accent-hover: #f2ae12; /* 8,6:1 */
   --cooking: #7c2d12;
-  --cooking-bg: #fef3c7;
+  --cooking-bg: #fde8dc; /* 7,9:1 */
   --ready: #14532d;
-  --ready-bg: #dcfce7;
+  --ready-bg: #dcfce7; /* 8,3:1 */
   --done: #374151;
   --danger: #991b1b;
   --on-danger: #ffffff;
   --danger-bg: #fef2f2;
-  --note-bg: #fef3c7;
+  --note-bg: #fff0c2; /* teks 14,7:1 */
 
-  /* ---------- Turunan palet (diukur 2026-12-18, docs/DECISIONS.md) ---------- */
-  /* Teks sekunder: abu tua palet. 10,3:1 di putih, 9,5:1 di latar halaman. */
-  --text-muted: var(--done);
-  /* Garis pemisah halus (dekoratif, tidak pernah satu-satunya penanda). #374151 16% di atas putih. */
-  --line: #dfe1e3;
-  /* Garis tepi kolom isian dan tombol sekunder: 3,5:1 di putih (ambang komponen UI 3:1). */
-  --line-strong: #838993;
-  /* Latar terpilih/lembut biru: teks #1F1F1F 14,5:1, teks biru 7,4:1. */
-  --primary-soft: #edf1f6;
-  /* Tombol utama saat ditekan/diarahkan: teks putih 10,1:1. */
-  --primary-hover: #194274;
-  /* Latar "cekung" (wadah tab, baris tabel): teks #1F1F1F 13,9:1, abu tua 8,7:1. */
-  --bg-sunken: #edece8;
+  /* ---------- Turunan ---------- */
+  --text-muted: #5c4a40; /* 8,0:1 di krem, 7,0:1 di latar cekung */
+  --line: #eadfd2; /* garis pemisah dekoratif */
+  --line-strong: #8a7465; /* tepi tombol dan kolom isian: 4,2:1 */
+  --primary-soft: #fbebdd; /* merah sambal 11,3:1 */
+  --bg-sunken: #f4eadc;
+
+  /* ---------- Ilustrasi menu (hiasan) ---------- */
+  --art-plate: #ffffff;
+  --art-rice: #fffaf0;
+  --art-rice-line: #d9c3a5;
+  --art-crust: #c8691c;
+  --art-crust-light: #f0a344;
+  --art-crust-dark: #7a3a12;
+  --art-green: #3f7d3a;
+  --art-green-light: #a9cf6b;
+  --art-bowl: #3a2a22;
+  --art-chili: #d8321f;
+  --art-panel-hemat: #ffd873;
+  --art-panel-jumbo: #a5301f;
+  --art-panel-other: #f3d9b8;
 
   /* Lama dipakai sebagai nama garis tepi tegas. */
   --border: var(--line-strong);
 
   /* ---------- Huruf ---------- */
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
-  /* Skala untuk pemilik yang terbiasa dengan aplikasi (revisi 2026-12-18; README 5 dilonggarkan). */
-  --font-small: 0.875rem; /* 14px: keterangan */
-  --font-body: 1rem; /* 16px */
-  --font-strong: 1.125rem; /* 18px: nama menu, total */
-  --font-title: 1.5rem; /* 24px: judul halaman */
-  --font-display: 1.875rem; /* 30px: angka utama dashboard, total keranjang */
+  /* Huruf spanduk: hanya nama lapak, judul halaman, nomor antrean, dan total. */
+  --font-brand: 'Lilita One', var(--font-family);
+  --font-small: 1rem; /* 16px: keterangan */
+  --font-body: 1.125rem; /* 18px */
+  --font-strong: 1.25rem; /* 20px: nama menu, total */
+  --font-title: 1.75rem; /* 28px: judul halaman */
+  --font-display: 2rem; /* 32px: angka utama dashboard, total keranjang */
   --weight-medium: 600;
   --weight-bold: 700;
 
@@ -62,15 +74,15 @@
   --radius: 0.625rem;
   --radius-lg: 0.875rem;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgb(31 31 31 / 0.06);
-  --shadow: 0 1px 2px rgb(31 31 31 / 0.05), 0 4px 12px rgb(31 31 31 / 0.06);
-  --shadow-lg: 0 12px 32px rgb(31 31 31 / 0.18);
+  --shadow-sm: 0 1px 2px rgb(43 26 18 / 0.06);
+  --shadow: 0 1px 2px rgb(43 26 18 / 0.05), 0 4px 12px rgb(43 26 18 / 0.06);
+  --shadow-lg: 0 12px 32px rgb(43 26 18 / 0.18);
   --focus: 2px solid var(--primary);
 
   /* ---------- Ukuran ---------- */
-  --touch: 2.75rem; /* 44px: target sentuh minimal */
-  --touch-lg: 3.25rem; /* 52px: tombol paling sering dipakai */
-  --nav-height: 4rem;
+  --touch: 3.5rem; /* 56px: target sentuh minimal */
+  --touch-lg: 3.75rem; /* 60px: tombol paling sering dipakai */
+  --nav-height: 4.25rem;
   --page-max: 80rem;
   --ease: 120ms ease-out;
 }

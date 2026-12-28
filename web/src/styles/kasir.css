@@ -119,7 +119,7 @@
     touch-action: manipulation;
   }
 
-  /* Tab aktif: putih, tebal, garis biru (bukan hanya warna). */
+  /* Tab aktif: putih, tebal, garis tegas (bukan hanya warna). */
   .queue-tab[aria-selected='true'] {
     border-color: var(--primary);
     background: var(--bg-surface);
@@ -153,12 +153,27 @@
     clip-path: inset(50%);
   }
 
-  .kasir-top .btn-huge {
-    flex: 1 1 100%;
+  /* Pita merah sambal selebar layar: satu baris, turun baris hanya bila huruf diperbesar. */
+  .kasir-top {
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--primary);
+    gap: var(--space-2) var(--space-3);
   }
 
-  .kasir-top > .btn:not(.btn-huge) {
-    flex: 1 1 100%;
+  .kasir-top .btn {
+    flex: 1 0 auto;
+    padding-inline: var(--space-3);
+    font-size: var(--font-body);
+    letter-spacing: 0;
+  }
+
+  .kasir-history .icon {
+    display: none;
+  }
+
+  .kasir-history-day {
+    display: none;
   }
 }
 
@@ -166,9 +181,8 @@
 .order-card {
   display: flex;
   flex-direction: column;
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-left: 6px solid var(--line-strong);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
@@ -178,12 +192,31 @@
   opacity: 0.7;
 }
 
-.order-card-cooking {
-  border-left-color: var(--cooking);
+/* Kepala kartu seperti kupon antrean: nomor besar di latar warna status, garis sobek di bawahnya. */
+.order-card-cooking .order-card-head {
+  background: var(--cooking-bg);
+  color: var(--cooking);
 }
 
-.order-card-ready {
-  border-left-color: var(--ready);
+.order-card-ready .order-card-head {
+  background: var(--ready-bg);
+  color: var(--ready);
+}
+
+.order-card > :not(.order-card-head) {
+  margin-inline: var(--space-4);
+}
+
+.backup-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--note-bg);
 }
 
 .order-card-head {
@@ -193,13 +226,15 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 2px dashed var(--line-strong);
 }
 
 .order-number {
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-family: var(--font-brand);
+  font-size: 2.25rem;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.02em;
 }
 
 .order-meta {
@@ -214,7 +249,6 @@
   display: inline-flex;
   gap: var(--space-1);
   align-items: center;
-  color: var(--text-muted);
   font-size: var(--font-body);
   white-space: nowrap;
 }
@@ -250,15 +284,36 @@
   list-style: none;
 }
 
+.order-items li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.order-item-qty {
+  flex: 0 0 auto;
+  min-width: 2rem;
+  color: var(--primary);
+  font-size: var(--font-strong);
+}
+
+.order-item-contents {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-small);
+  font-weight: 400;
+}
+
 .order-items li + li {
   margin-top: var(--space-2);
 }
 
 /* Nama menu selalu utuh (tidak dipotong), juga saat huruf HP diperbesar. */
 .order-item-name {
-  display: block;
+  min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--font-strong);
+  font-weight: var(--weight-bold);
   line-height: 1.3;
 }
 
@@ -283,8 +338,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: auto 0 var(--space-4);
-  padding-top: var(--space-3);
+  margin: auto 0 var(--space-3);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--line);
   font-size: var(--font-strong);
   font-weight: var(--weight-bold);
@@ -296,10 +351,19 @@
   font-weight: var(--weight-medium);
 }
 
+.order-total-value {
+  color: var(--primary);
+  font-family: var(--font-brand);
+  font-size: var(--font-title);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
 /* Tombol utama penuh; tombol sekunder ringan dan terpisah ≥ 12px (UI-KASIR.md 3.3). */
 .order-actions {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-1);
+  padding-bottom: var(--space-2);
 }
 
 .order-secondary {
@@ -307,7 +371,9 @@
 }
 
 .order-secondary .btn {
-  flex: 1 1 9.5rem; /* "Kembali ke dimasak" tidak terpecah tiga baris */
+  flex: 1 1 auto;
+  padding-inline: var(--space-2);
+  border-color: transparent; /* lebih ringan dari tombol utama; tinggi sentuh tetap penuh */
   font-weight: var(--weight-medium);
 }
 
@@ -499,10 +565,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .order-number {
-    font-size: var(--font-title);
-  }
-
   /* HP: satu baris per angka, label kiri, angka kanan. */
   .history-summary {
     grid-template-columns: 1fr;

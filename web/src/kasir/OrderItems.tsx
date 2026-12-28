@@ -1,17 +1,19 @@
 import type { OrderItem } from '../api/types';
-import { categoryTag } from '../lib/orders';
+import { menuLabel } from '../lib/menu';
 
-/** Daftar item: "2× Ayam + Nasi + …" dengan label kategori kecil untuk paket (UI-KASIR.md 3.2). */
+/** Daftar item: jumlah, nama pendek, lalu isi paket di baris kedua (UI-KASIR.md 3.2). */
 export function OrderItems({ items }: { items: OrderItem[] }) {
   return (
     <ul className="order-items">
       {items.map((item) => {
-        const tag = categoryTag(item.category);
+        const label = menuLabel(item.category, item.menu_name);
         return (
           <li key={item.menu_id}>
-            {tag && <span className="order-item-tag">{tag}</span>}
+            <strong className="order-item-qty">{item.qty}×</strong>
             <span className="order-item-name">
-              <strong>{item.qty}×</strong> {item.menu_name}
+              {label.tag && <span className="order-item-tag">{label.tag}</span>}
+              {label.name}
+              {label.contents && <span className="order-item-contents">{label.contents}</span>}
             </span>
           </li>
         );
